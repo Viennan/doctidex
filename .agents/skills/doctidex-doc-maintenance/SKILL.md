@@ -1,77 +1,39 @@
 ---
 name: doctidex-doc-maintenance
-description: Maintain Doctidex documentation by document type, including common rules and type-specific requirements. Use when writing, reorganizing, or reviewing docs under docs/, and when a non-trivial repository change is being implemented through an Issue Note.
+description: Organize and maintain Doctidex user and design documentation under docs/ so current behavior, design constraints, and usage guidance remain clear and synchronized.
 ---
 
-# Doctidex Doc Maintenance
+# Doctidex Documentation Maintenance
 
-This is a guide, not a script. It owns execution rules for documents under [docs/](../../../docs/AGENTS.md). Read that AGENTS.md for directory organization and responsibility boundaries.
+This is a guide, not a script. Use it when creating, changing, reviewing, or synchronizing documentation under the repository `docs/` directory.
 
-## Common rules
+## Organization
 
-A document's subject and tree position fix its scope: describe its own subject at appropriate detail and direct children only by purpose, responsibility, and high-level behavior; link to the owning descendant for lower-level detail. Document type does not widen that scope. A reference may be exhaustive only about its own subject. Testing mechanisms, fixtures, and harnesses belong at the lowest owning level; higher documents link there.
+Keep user documentation under `docs/user/`. It covers prerequisites, installation, invocation, parameters, expected behavior, error handling, and best-practice cookbooks. Make it sufficient for a user to follow the product's intended design. State usage-required context in place and remove wording that could create a predictable misunderstanding.
 
-Documentation must stay consistent with non-trivial repository changes. When an Issue Note becomes implemented, update the affected documentation in the same change or as a coordinated follow-up.
+Keep design documentation under `docs/design/`. It describes the current architecture, domain model, design constraints, and solution patterns at a level above individual implementation details. Use [doctidex-domain-language](../doctidex-domain-language/SKILL.md) for terms and model definitions. Link design concepts to representative code locations when that mapping helps readers verify the implementation. Do not turn design documents into file-by-file implementation tours.
 
-Keep each concept and other information in one home. Reference it with a path-plus-fragment link; never use bare filenames or issue numbers.
+Use `docs/dev/` for development-facing guidance such as testing and contributor workflows. Keep each document's scope narrow and place it under the directory that owns that subject.
 
-Classify every in-scope document as a tutorial or reference. Tutorials follow an ordered path to an outcome and introduce only what each step needs. References define a lookup scope and current behavior without a teaching sequence. Separate substantial tutorial and reference content; label a section when either part is small.
+When establishing a document structure, reference pattern, or cookbook convention, inspect mature documentation from comparable repository and command-line tools. Adopt familiar patterns when they fit Doctidex's user surface, and explain product-specific constraints where a direct copy would mislead.
 
-Before writing a tutorial, privately classify the reader's starting knowledge and each concept as beginner, intermediate, or advanced. Establish prerequisites before dependent concepts, increase difficulty gradually, and move unnecessary advanced material to a later tutorial or reference.
+## Authority and synchronization
 
-Author in this order: locate the document in the tree; set its permitted detail; choose tutorial or reference; for a tutorial, order concepts by prerequisite and difficulty; relocate descendant-owned detail; replace lower-level explanations with links to their owners.
+Issue documents retain the rationale and trajectory of a decision. Non-issue documents state the current user surface and design. Avoid copying issue history into user or design docs.
 
-Use [doctidex-prose-standard](../doctidex-prose-standard/SKILL.md) to calibrate prose wording.
+During `proposed` and `processing`, affected documents may temporarily lag the issue while the design and implementation are being worked out. After the user approves the verified result for `implemented` status, synchronize all affected user, design, and development documents before the issue directory moves to `implemented`. Complete this in the same change or a coordinated follow-up. The synchronization must reflect shipped behavior and the final domain language.
 
-## User documentation
+## Writing and review
 
-- Keep all user-surface information under `docs/user/`.
-- Provide overview documents with prerequisites and hot-using paths.
-- Provide detailed per-command-cluster reference manuals with complete input/output definitions and error handling.
-- Make user documentation self-sufficient: explain usage-required design context in place under `docs/user/`. Do not link from user documentation to design documents, and do not copy or restate large portions of `docs/dev/`.
-- Keep all `docs/user/` links relative and inside `docs/user/`. Validate them with `scripts/validate-user-doc-links.py` before publishing user documentation as a skill.
-- Use [doctidex-twin-skill-maintenance](../doctidex-twin-skill-maintenance/SKILL.md) when adding, removing, or
-  renaming a `docs/user/*.md` file, or when a user-document change affects a Twin Skill under `skills/`.
-- Ensure `docs/user/overview.md` covers every key usage behavior. If a behavior is still unexpected after a careful read of the overview, add it to the overview. The mental model established by the overview must hold across the entire user surface.
+Choose tutorial or reference form deliberately. Tutorials lead a reader through a goal with ordered prerequisites and verification. References define a lookup surface completely. Keep examples and links anchored to the current design. Use relative links for repository documents and repair links when files move.
 
-## Architecture documentation
+When a design or implementation changes a domain model, update the affected terms, diagrams, examples, and code mappings together. Use the same terms in issue records, design docs, user docs, code, and tests.
 
-- Keep architecture documentation under `docs/dev/architecture/`.
-- Organize and write it using Domain Driven Design.
-- Every design concept it involves must exist as a term.
-- Treat architecture documents as the current-design authority; use the same DDD language in related design work.
+Before handoff, verify that:
 
-## Glossary documentation
-
-- Keep `docs/dev/glossary.md` synchronized with the architecture documents.
-- Include terms defined in development and design documents.
-- Do not include terms defined only in `AGENTS.md` or other agent-scaffolding documents.
-
-## Cookbook documentation
-
-- Keep cookbook documentation under `docs/dev/cookbook/`.
-- Write step-by-step how-tos with numbered verification steps.
-- Record recommended coordination patterns across modules, and best practices for implementing features on the existing base architecture.
-
-## Issue documentation
-
-- Issue documents are the authoritative home for design rationale; do not repeat that rationale in other documents.
-- Non-issue documents state the current state, while Issue documents retain the trajectory that produced the current state.
-- For developing-stage design, use [doctidex-issue-design](../doctidex-issue-design/SKILL.md).
-- For implementation planning and execution, use [doctidex-issue-impl](../doctidex-issue-impl/SKILL.md).
-- For lifecycle, archiving, consolidation, and moves, use [doctidex-issue-maintenance](../doctidex-issue-maintenance/SKILL.md).
-
-## Review
-
-After maintaining documents, verify that:
-
-- each document stays within its subject and tree scope;
-- tutorials and references are not mixed without clear labels;
-- every affected link resolves;
-- `docs/user/` links stay relative and inside `docs/user/`, and pass `scripts/validate-user-doc-links.py`;
-- if a user-document change affects a Twin Skill under `skills/`, the Twin Skill maintenance rules were followed;
-- the glossary contains every design concept defined in the architecture documents;
-- non-trivial repository changes are reflected in the affected documents;
-- no document contains outdated current-state content; issue history that preserves design trajectory is not treated as outdated;
-- issue rationale is not duplicated in non-issue documents;
-- prose is calibrated using [doctidex-prose-standard](../doctidex-prose-standard/SKILL.md).
+- each document is under the correct `docs/` subtree;
+- user docs explain usage without requiring design-document context;
+- design docs state current constraints and link to representative implementation anchors;
+- temporary issue/document drift is resolved after implemented confirmation;
+- links resolve and describe current behavior;
+- prose does not duplicate issue rationale or invent competing domain terms.

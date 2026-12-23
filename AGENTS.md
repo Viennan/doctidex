@@ -1,65 +1,34 @@
 # Doctidex Repository Guide
 
+## Project
+
+Doctidex v3 is a fresh design and TypeScript implementation of Doctidex's repository navigation and knowledge-structure product. The v2 snapshot in [v2-reference](v2-reference/) is historical context. It does not define v3 requirements unless the user explicitly asks to preserve or compare a v2 behavior.
+
+## Agent guidance
+
+Every nested `AGENTS.md` extends this file within its directory scope. Read every `AGENTS.md` on the path before working in that scope. Prefer a flat hierarchy of three levels or fewer, counting the root as level one, and keep the total number of `AGENTS.md` files small. Add a nested file when its scope-specific guidance materially improves organization, local guidance, or on-demand context loading. This is a preference rather than a limit, so use deeper levels when they make the guidance clearer and more usable.
+
 ## Start here
 
-- First read [docs/dev/architecture/overview.md](docs/dev/architecture/overview.md) before starting work.
-- Start a non-trivial repository change from an Issue Note proposal. See
-  [docs/dev/issues/AGENTS.md](docs/dev/issues/AGENTS.md).
-
-## Repository Overview
-
-`doctidex` is a directory-tree structure standard that keeps Markdown and ordinary files readable while providing stable navigation for humans, agents, and programs. It supports repositories as navigable, traceable knowledge bases, including controlled links to fixed Git revisions in other repositories.
-
-Version 2.x.x is the active development line.
+- For a non-trivial change, use [doctidex-issue-management](.agents/skills/doctidex-issue-management/SKILL.md). The issue root is [`issues/`](issues/).
+- While an issue is `proposed`, use [doctidex-issue-proposal](.agents/skills/doctidex-issue-proposal/SKILL.md) to normalize the original request, analyze feasibility and impact, and obtain direction confirmation before processing.
+- While an issue is `processing`, use [doctidex-issue-processing](.agents/skills/doctidex-issue-processing/SKILL.md) to complete solution design before requesting implementation authorization. If the work changes a domain concept, also use [doctidex-domain-language](.agents/skills/doctidex-domain-language/SKILL.md).
+- For authorized TypeScript implementation or tests under `src/`, follow [doctidex-code-development](.agents/skills/doctidex-code-development/SKILL.md). For documents under `docs/`, follow [doctidex-doc-maintenance](.agents/skills/doctidex-doc-maintenance/SKILL.md).
+- Before creating, editing, moving, or deleting any `AGENTS.md` or any repository Skill whose directory name starts with `doctidex-`, follow [doctidex-scaffolding-builder](.agents/skills/doctidex-scaffolding-builder/SKILL.md). This skill governs its own maintenance as well as the rest of the repository's agent scaffolding.
+- When a user correction or an observed tool result provides concrete evidence that repository guidance caused a misunderstanding, use [doctidex-scaffolding-builder](.agents/skills/doctidex-scaffolding-builder/SKILL.md) to inspect and improve the affected guidance.
 
 ## Directory structure
 
 ```text
 .
 ├── AGENTS.md
-├── docs/               # Repository documentation and scoped guidance.
+├── docs/
 │   ├── AGENTS.md
-│   ├── dev/            # Development, architecture, cookbook, and issue documentation.
-│   │   └── issues/
-│   │       └── AGENTS.md
-│   └── user/           # User-facing documentation for the user surface.
-├── scripts/            # Repository-local helper scripts.
-├── skills/             # Twin Skills shipped with the CLI.
-└── src/                # Source code.
-    ├── AGENTS.md
-    └── python/         # Python implementation and tests.
+│   ├── design/         # Current architecture and design guidance.
+│   ├── dev/            # Development guidance.
+│   └── user/           # User guides and cookbooks.
+├── issues/             # Issue records.
+├── src/
+│   └── AGENTS.md
+└── v2-reference/       # Temporary historical reference for v3 design.
 ```
-
-## Scoped guidance
-
-Scoped `AGENTS.md` files:
-
-- `docs/AGENTS.md`
-- `docs/dev/issues/AGENTS.md`
-- `src/AGENTS.md`
-
-Treat a **scoped-AGENTS.md** as the root `AGENTS.md` scoped to its path. Read every **scoped-AGENTS.md** on the path you access.
-
-## Maintenance routing
-
-- When a non-trivial repository change is made, update [README.md](README.md) only to introduce or refresh the
-  product's distinctive, most competitive capabilities, and keep those statements current in the same change.
-
-Use [doctidex-scaffolding-builder](.agents/skills/doctidex-scaffolding-builder/SKILL.md) to keep this directory diagram and the scoped `AGENTS.md` list synchronized when either changes.
-
-Use [doctidex-twin-skill-maintenance](.agents/skills/doctidex-twin-skill-maintenance/SKILL.md) when:
-
-- adding, removing, or renaming a `docs/user/*.md` file;
-- changing `skills/doctidex-git/SKILL.md` or its `references/`;
-- changing CLI behavior that affects how an agent follows a Twin Skill, including a new core capability, a
-  boundary-expanding behavior change, or a breaking change;
-- rebuilding `_skill_data` for packaging.
-
-Use [doctidex-release](.agents/skills/doctidex-release/SKILL.md) when building, validating, or publishing a
-`doctidex-git` release, including creating release tags, building the wheel, generating release notes, and running
-alpha tests.
-
-## Python Engineering Conventions
-
-- Use the project-root `.venv` as the default Python runtime for all Python code and tools in this repository. Create it before use when it does not exist.
-- Develop all Python code in this repository against Python 3.12 or later.

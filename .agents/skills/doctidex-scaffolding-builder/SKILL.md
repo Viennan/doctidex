@@ -1,65 +1,60 @@
 ---
 name: doctidex-scaffolding-builder
-description: Maintain Doctidex's repository-local Agent scaffolding, including the AGENTS.md hierarchy, repository Skills, and related guidance, keeping it coherent and discoverable as the repository evolves. Use before changing this scaffolding.
+description: Maintain the repository's AGENTS.md hierarchy and doctidex-prefixed Skills as a coherent, discoverable agent guidance system. Use before changing any in-scope scaffolding.
 ---
 
 # Doctidex Scaffolding Builder
 
-This is a guide, not a script. Use judgment to keep the repository's vibe coding scaffolding coherent, discoverable, and proportionate to the work it supports.
+This is a guide, not a script. Use judgment to keep the repository's agent scaffolding coherent, discoverable, and proportionate to the work it supports.
 
 ## Scope
 
-This Skill governs changes to `AGENTS.md`, **scoped-AGENTS.md**, `.agents/skills/`, Skill metadata, and closely related repository-local Agent scaffolding. Before changing these artifacts, read the applicable `AGENTS.md` files and relevant existing Skills.
+This Skill governs every repository `AGENTS.md` and every repository Skill whose directory name begins with `doctidex-`, wherever they are located. It covers creation, revision, refactoring, relocation, and removal, including this Skill itself. It also governs the links, hierarchy descriptions, and routing guidance that keep those artifacts usable.
 
-## Language
+Before changing an in-scope artifact, read the applicable `AGENTS.md` files and the relevant Skills. Treat historical material under `v2-reference/` as reference material unless the requested work explicitly changes it.
 
-Write all scaffolding-related documentation, instructions, and prompts in English.
+## Hierarchy and placement
 
-## Terminology
+The root `AGENTS.md` owns repository-wide identity, stable authority locations, and workflow routing. A nested `AGENTS.md` supplements the root and every applicable parent within its directory scope. It does not replace or silently override them. Read every `AGENTS.md` on the path to the files being changed.
 
-Use fixed terms for representative, core, or key concepts in `AGENTS.md` files and Skills. Prefer a short bold term, such as **scoped-AGENTS.md**, over repeating the same explanation.
+Prefer a flat hierarchy of three levels or fewer, counting the root as level one, and keep the number of `AGENTS.md` files low. Treat both as preferences rather than limits. Add a nested file only when its scope-specific instructions materially improve organization, local guidance, or on-demand context loading. Deeper levels are appropriate when they keep growing guidance clear and usable, including when an ancestor would otherwise approach its practical instruction-size limit. Do not create a nested file solely to repeat parent guidance or satisfy a numeric target.
 
-A root `AGENTS.md` is repository-wide. A **scoped-AGENTS.md** is an `AGENTS.md` placed in a subdirectory to provide directory-scoped guidance.
+Keep local and durable rules in the nearest useful scope. Keep the root guide concise and link to deeper guidance instead of accumulating local detail there. Keep any directory diagram and explicit scoped-file inventory synchronized with the actual tree. A diagram may summarize the repository layout rather than enumerate every directory. Do not expand `.agents/skills/` or list individual Skills in a root directory diagram; link to Skills from the workflow guidance where agents need them. Show scoped `AGENTS.md` locations so their applicability is discoverable.
 
-Reference a term defined elsewhere with `[term](relative-link)`. For Skills, this is also how one Skill may cite another Skill's term or guidance.
+Use `AGENTS.md` for stable policies, local constraints, and workflow selection. Extract reusable workflows and recurring operational guidance into Skills. When multiple `AGENTS.md` files repeat substantially similar instructions, consolidate the shared procedure into one Skill and leave scope-specific routing in each relevant guide.
 
-## AGENTS.md
+## Skill design
 
-Use the root `AGENTS.md` for repository-wide identity, stable authority locations, and routing into scoped guidance. Add a **scoped-AGENTS.md** only when a directory needs durable local rules that cannot remain clear at the root. Keep scoped files shallow and make the local scope evident from their directory.
+Repository Skills use a `doctidex-` directory name and contain a `SKILL.md` with concise, discriminating frontmatter. Begin each Skill with a clear statement that it is a guide, not a script. State its scope, meaningful constraints, decision points, and review checks without duplicating general repository facts that are already authoritative elsewhere.
 
-Typical scoped guidance includes documentation conventions below a documentation directory, code conventions at a code root or its parent, and Skill routing that only applies to one area. Let a **scoped-AGENTS.md** supplement or narrow the applicable parent guidance; explain any intentional exception where it is declared.
+Keep Skill descriptions short enough to distinguish when the Skill applies. Put workflow steps and domain rules in the Skill body. Do not add a standalone related-Skills inventory. Link to another Skill where a concrete step or check requires it.
 
-When an `AGENTS.md` file, including a **scoped-AGENTS.md**, would contain a large explicit write-oriented workflow, move that workflow into a dedicated Skill or merge it into an existing Skill serving the same subject. Keep the `AGENTS.md` as routing and orchestration: state when and how to use the Skill, and provide enough detail beyond the Skill's frontmatter description to select and sequence the workflow. Keep trigger conditions in the `AGENTS.md`; move only execution rules, operation steps, and checks into the Skill.
+## Skill trigger guidance
 
-The root `AGENTS.md` must include a directory-structure diagram. By default, show `docs` and `src` with two levels and brief descriptions; always show every path containing a **scoped-AGENTS.md** or `AGENTS.md` file, without adding a description for those files. The root `AGENTS.md` must also state that a **scoped-AGENTS.md** is the root `AGENTS.md` scoped to that path, and that agents must read every **scoped-AGENTS.md** on the access path.
+An `AGENTS.md` trigger must contribute information that is difficult to infer from the Skill description. Add scope-local selection context such as the affected artifact, a non-obvious trigger signal, a required sequence, or a repository-specific constraint. Do not paraphrase the description as the trigger.
 
-Attach Skill triggers in `AGENTS.md` and **scoped-AGENTS.md** to concrete local actions or workflows. Each trigger must add detail beyond the Skill's broad, high-compression frontmatter `description`, not restate it. Prefer meaningful orchestration—use Skill A for a required pre-step, then Skill B to create the object—only when that sequence is not already a generic workflow inside Skill A or Skill B.
+Use prompts that help an agent decide when a Skill applies and how it fits with local work. Avoid repeating a Skill's workflow in `AGENTS.md`.
 
-## Skills
+## Terminology and language
 
-Repository-local Skill directories use the `doctidex-` prefix and contain a `SKILL.md` with concise, discriminating frontmatter. Start every Skill prompt by making clear that it is a guide, not a script. State the task boundary, the non-obvious local constraints, and only the workflow detail that changes an Agent's decisions.
+Write all managed scaffolding in English. Use established, consistent terms when they reduce repeated explanations. Link a term to its defining source when readers may lack the surrounding context. Prefer concise terms and precise links over inventing shorthand.
 
-Add metadata, references, scripts, or assets only when they serve a concrete use. Cross-reference Skills, `AGENTS.md`, and repository documents when that helps keep Agent behavior consistent; links may point to internal or external authority.
+## Evidence-led maintenance
 
-When creating or adapting a Skill, keep its stated scope general enough for foreseeable repository evolution. Do not narrow a rule to a current language, path, or artifact type unless the narrower boundary is intentional; if a wording could hide other in-scope code or documents, generalize it.
+Refactor managed scaffolding when a guide approaches a relevant instruction-size limit, when several guides repeat substantial workflow text, when a tool or supported workflow changes, or when concrete use shows that existing guidance is stale or misleading. These are opportunities for judgment, not a checklist that requires every possible refactor.
 
-Do not add a standalone "Related Skills" section merely to list related work. Reference another Skill at the concrete step or check that requires it, and state what that Skill is used to do there.
+Strong evidence for a guidance defect includes a user correction or a tool result that differs from the expectation used to choose or operate it. When such evidence appears, inspect the relevant workflow and its related guidance, identify the source of the misunderstanding, and improve the smallest authoritative set of artifacts. This may mean clarifying a scope-specific trigger, improving a Skill description or body, removing obsolete tool instructions, or documenting a reliable way to use an external tool.
 
-## Runtime Context
-
-When introducing or adapting a Skill, identify its real runtime assumptions: persistent work locations, path bases, required tools, source documents, generated artifacts, or state that must survive a turn. Make those assumptions usable in the surrounding scaffolding. The information may be conveyed naturally through repository layout, a scoped `AGENTS.md`, linked context, or the Skill itself; choose the least intrusive form that keeps the Skill operational.
-
-Do not add ceremonial instructions or duplicate repository data into a Skill when a concise reference to its authority is sufficient.
+Make in-scope improvements autonomously when the evidence identifies a clear, bounded correction. Preserve unrelated guidance and avoid speculative rewrites. If the evidence exposes an unresolved product or policy decision, record the uncertainty for the user instead of presenting an assumption as settled policy.
 
 ## Review
 
 Before handoff, verify that:
 
-- the scope can be discovered from applicable Agent guidance;
-- **scoped-AGENTS.md** guidance does not conflict;
-- Skill names use the required prefix;
-- cross-references resolve;
-- every affected reference and link is valid;
-- skill trigger timing text in `AGENTS.md` and **scoped-AGENTS.md** files has not regressed or retained outdated trigger descriptions;
-- the result is complete without unnecessary process text;
-- changed scaffolding prose and its surrounding context meet the repository prose standard, using [doctidex-prose-standard](../doctidex-prose-standard/SKILL.md).
+- each changed artifact is discoverable from the applicable guidance;
+- every nested `AGENTS.md` supplements its parent without contradiction;
+- Skill names, frontmatter, links, and trigger conditions are accurate;
+- scope-specific triggers add context beyond Skill descriptions;
+- repeated workflow guidance has a clear owner;
+- directory diagrams and scoped-file inventories match the tree;
+- changed prose is concise, specific, and in English.
