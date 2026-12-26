@@ -27,6 +27,18 @@ Before adding a test, search the existing test tree for equivalent coverage and 
 
 Every test entry has a human-readable comment describing the behavior or risk it verifies and why that test belongs at its level. The comment should make the test's purpose reviewable without reading the implementation. Keep test names specific and consistent with the shared domain language.
 
+## Test environment isolation
+
+Apply this boundary from TypeScript unit tests through end-to-end alpha acceptance, including manual runs. Allocate a dedicated directory under the repository's Git-ignored `.tmp/` for every run or test that writes files or has other side effects. Keep all writable workspaces, repositories, configuration, caches, temporary files, and output that the test creates inside that directory. Give concurrent tests separate directories unless shared state is part of the case. Pure tests can run without a fixture directory.
+
+Tests, build scripts, and development tools can share the project's installed dependencies in the root `node_modules/`. A test that exercises package installation uses a fixture-local installation target.
+
+Pass an explicit, fixture-local `DOCTIDEX_HOME` to every test or child process that runs Doctidex. Replace any inherited value. Use fixture-local home, configuration, and temporary paths for tools that consult them. Scope environment overrides to the test or its subprocesses. Use test-owned services or fixtures when needed and keep the real home directory, global tool configuration, installed software, and external services untouched.
+
+Exercise default home-path resolution with an injected test home in a test that performs no writes. Keep the explicit `DOCTIDEX_HOME` override for tests that run the CLI against the filesystem.
+
+Use reusable TypeScript fixture helpers when setup is complex. Keep the fixture boundary in shared test setup so a new test or alpha scenario uses the same isolation, and update the setup and this guidance together as the test facilities evolve.
+
 ## Quality and completion
 
 Keep implementation and tests readable. Remove temporary duplication introduced during phased work. Run the project's formatting, type-checking, linting, and test commands that apply to the changed surface. Record the commands and results in the issue implementation record.

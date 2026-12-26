@@ -29,6 +29,8 @@ Repository Skills use a `doctidex-` directory name and contain a `SKILL.md` with
 
 Keep Skill descriptions short enough to distinguish when the Skill applies. Put workflow steps and domain rules in the Skill body. Do not add a standalone related-Skills inventory. Link to another Skill where a concrete step or check requires it.
 
+For the user-installable Doctidex Skill under `src/bundled-skill/`, use the [bundled Skill guidance](../doctidex-doc-maintenance/SKILL.md#bundled-skill). The product bundle targets other workspaces and carries its own explanations and references. This repository's local builder governs the repository's own scaffolding.
+
 ## Skill trigger guidance
 
 An `AGENTS.md` trigger must contribute information that is difficult to infer from the Skill description. Add scope-local selection context such as the affected artifact, a non-obvious trigger signal, a required sequence, or a repository-specific constraint. Do not paraphrase the description as the trigger.

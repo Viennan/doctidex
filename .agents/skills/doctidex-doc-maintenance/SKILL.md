@@ -1,31 +1,41 @@
 ---
 name: doctidex-doc-maintenance
-description: Organize and maintain Doctidex user and design documentation under docs/ so current behavior, design constraints, and usage guidance remain clear and synchronized.
+description: Maintain Doctidex user, design, and development documentation and the bundled Skill's documentation links. Use when authoring, reorganizing, or packaging product guidance.
 ---
 
 # Doctidex Documentation Maintenance
 
-This is a guide, not a script. Use it when creating, changing, reviewing, or synchronizing documentation under the repository `docs/` directory.
+This guide covers authoring and reviewing `docs/` and the product guidance in `src/bundled-skill/`.
 
 ## Organization
 
-Keep user documentation under `docs/user/`. It covers prerequisites, installation, invocation, parameters, expected behavior, error handling, and best-practice cookbooks. Make it sufficient for a user to follow the product's intended design. State usage-required context in place and remove wording that could create a predictable misunderstanding.
+Treat `docs/` as the detailed reference for Doctidex. Give each behavior or concept one authoritative explanation and link to it from other guides. Organize pages around an audience and subject, with an index that routes readers to the appropriate guide.
 
-Keep design documentation under `docs/design/`. It describes the current architecture, domain model, design constraints, and solution patterns at a level above individual implementation details. Use [doctidex-domain-language](../doctidex-domain-language/SKILL.md) for terms and model definitions. Link design concepts to representative code locations when that mapping helps readers verify the implementation. Do not turn design documents into file-by-file implementation tours.
+| Directory | Owns |
+| --- | --- |
+| `docs/user/` | Installation, onboarding, task-oriented workflows, public command syntax, options, input and output, errors, and recovery. Include the context needed to use a feature on the user-facing page. |
+| `docs/design/` | The workspace and scaffolding models, terminology, ownership, formats, architecture, invariants, and failure semantics. Use [doctidex-domain-language](../doctidex-domain-language/SKILL.md) for definitions. |
+| `docs/dev/` | Contributor setup, source mappings, verification, build, and packaging. Link from source mappings to the relevant design concept and representative implementation. |
 
-Use `docs/dev/` for development-facing guidance such as testing and contributor workflows. Keep each document's scope narrow and place it under the directory that owns that subject.
-
-When establishing a document structure, reference pattern, or cookbook convention, inspect mature documentation from comparable repository and command-line tools. Adopt familiar patterns when they fit Doctidex's user surface, and explain product-specific constraints where a direct copy would mislead.
+Use the official documentation of comparable tools, such as Node.js or npm, to inform page structure and depth. Write cohesive sections around concepts or workflows. Use tables for option lookup and comparisons, numbered steps for a procedure, and examples where they clarify behavior. Reserve question-and-answer treatment for a focused troubleshooting need.
 
 ## Authority and synchronization
 
 Issue documents retain the rationale and trajectory of a decision. Non-issue documents state the current user surface and design. Avoid copying issue history into user or design docs.
 
-During `proposed` and `processing`, affected documents may temporarily lag the issue while the design and implementation are being worked out. After the user approves the verified result for `implemented` status, synchronize all affected user, design, and development documents before the issue directory moves to `implemented`. Complete this in the same change or a coordinated follow-up. The synchronization must reflect shipped behavior and the final domain language.
+During `proposed` and `processing`, affected documents may temporarily lag the issue while the design and implementation are being worked out. After the user approves the verified result for `implemented` status, synchronize all affected user, design, and development documents before the issue directory moves to `implemented`. The synchronization must reflect shipped behavior and the final domain language.
+
+## Bundled Skill
+
+Introduce both parts of the product in the English `SKILL.md`. Scaffolding organizes agent instructions. External references provide pinned Git knowledge. Explain when to use each, what the CLI handles, and which decisions belong to the workspace. Use the entry point and workflow notes for task selection, the essential next action, and links to the authoritative guides. Keep CLI help focused on invocation and how to find the matching Skill. Keep full command contracts and model details in `docs/`.
+
+Write for an agent in a consumer workspace. Define mechanisms and unfamiliar terms within the bundle, including practices adapted from this repository. Workspace names, languages, tool locations, and maintenance authorization can vary. Keep the [local builder template](../../../src/bundled-skill/scaffolding-builder-template.md) usable after copying and adapting it. Use the [scaffolding model](../../../docs/design/scaffolding.md) for scoped `AGENTS.md` inheritance, placement and reuse of instructions, a collision-checked prefix for managed Skills, and evidence-led changes within granted authority. Keep the entry, workflow, and template consistent with that model.
+
+Edit the canonical `docs/user/` and `docs/design/` sources. The build carries both complete trees into the Skill under `docs/`, preserving their structure and relative links. Bundle links to Doctidex guidance must resolve within the installed Skill. Keep repository-only links, source mappings, and development procedures in `docs/dev/`. Follow [package acceptance](../../../docs/dev/testing.md#package-acceptance) after changing shipped guidance or moving a bundled page.
 
 ## Writing and review
 
-Choose tutorial or reference form deliberately. Tutorials lead a reader through a goal with ordered prerequisites and verification. References define a lookup surface completely. Keep examples and links anchored to the current design. Use relative links for repository documents and repair links when files move.
+Choose tutorial, workflow guide, or reference deliberately. A tutorial leads through a goal with prerequisites and verification. A workflow guide explains the choice and consequences of related operations. A command reference gives the synopsis, defaults, allowed combinations, observable effects, output, and failure behavior that a reader needs for exact lookup. Check examples against the supported interface and use links to point to related detail.
 
 When a design or implementation changes a domain model, update the affected terms, diagrams, examples, and code mappings together. Use the same terms in issue records, design docs, user docs, code, and tests.
 
@@ -33,7 +43,8 @@ Before handoff, verify that:
 
 - each document is under the correct `docs/` subtree;
 - user docs explain usage without requiring design-document context;
-- design docs state current constraints and link to representative implementation anchors;
+- design docs state current constraints, and implementation mappings remain discoverable from the development docs;
 - temporary issue/document drift is resolved after implemented confirmation;
-- links resolve and describe current behavior;
-- prose does not duplicate issue rationale or invent competing domain terms.
+- links and heading anchors resolve in the repository and the installed bundle;
+- the packaged user and design trees match their canonical sources, and guidance works without a source checkout;
+- each detailed explanation has a clear owner and uses the established domain terms.
