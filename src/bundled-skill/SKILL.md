@@ -19,6 +19,10 @@ to organize or revise those instructions within the authority granted by the
 workspace owner. It leads to a [local builder template](scaffolding-builder-template.md)
 for workspaces that want an ongoing maintenance Skill.
 
+When local guides rely on Doctidex, link to this installed Skill or the
+packaged section that defines the behavior. Keep the local trigger or decision
+in the workspace's own guidance.
+
 ## Work with pinned references
 
 Run `doctidex status` to establish the selected workspace and owning root, then

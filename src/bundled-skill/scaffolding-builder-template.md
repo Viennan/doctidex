@@ -1,63 +1,100 @@
 ---
 name: example-org-handbook-scaffolding-builder
-description: Maintain this workspace's AGENTS.md hierarchy and local Skills when their scope, organization, routing, or instructions need revision.
+description: Maintain this workspace's AGENTS.md hierarchy and managed Skills. Use before creating, revising, moving, or removing in-scope guidance.
 ---
 
 # Workspace Scaffolding Builder
 
-Use this Skill to maintain the instructions agents rely on in this workspace.
-When adopting this template, reserve a workspace-specific prefix and replace
-`example-org-handbook-` in the frontmatter name and managed scope below.
-Save the file as `SKILL.md` in a directory with the same full name. Adapt the
-managed paths, authorization boundary, and verification steps to the workspace.
-Link it from the root `AGENTS.md` where agents need it.
+This guide helps maintain a small, discoverable set of workspace instructions.
+To adopt it, reserve a prefix for the workspace and replace
+`example-org-handbook-` in the frontmatter and scope. Save it as `SKILL.md` in
+a directory matching its full name. Fill in the managed paths and authorized
+edits, then link it from the root `AGENTS.md` where agents need it.
 
 ## Scope and authorization
 
-Identify the root `AGENTS.md`, the nested guides, and the local Skill
-directories this workflow can maintain. Read the applicable ancestor guides
-and relevant Skills before proposing an edit. Follow the user's instructions
-and the workspace's recorded authorization. If the owner has granted bounded
-maintenance permission, use it only for the designated paths and changes.
-Seek the owner's decision when a change introduces policy, expands authority,
-or modifies required review.
+Record the workspace root, managed `AGENTS.md` files or directory scopes, and
+local Skill directories that use the reserved prefix `example-org-handbook-`.
+This workflow covers creating, revising, reorganizing, moving, and removing
+those files and updating their routing links. Read the applicable ancestor
+guides and relevant Skills first.
 
-## Managed Skill names
+Use the workspace owner's recorded authorization to determine which changes
+you can make. An evidence-led correction can proceed within that grant.
+Bring new policy, expanded authority, and changes to required review to the
+workspace owner.
 
-Managed Skills in the declared directories use the reserved prefix
-`example-org-handbook-`. This includes the builder itself. Match the full
-directory name to the `name` in `SKILL.md`. Verify that other Skills visible to
-the agent use distinct names and that unrelated Skill families use separate
-prefixes. Preserve externally supplied Skill names. Update the directory,
-frontmatter, links, and triggers together during an authorized rename.
+## Hierarchy and placement
 
-## Place and route instructions
+The root guide owns workspace-wide rules, authority locations, and workflow
+routing. A nested `AGENTS.md` extends its ancestors within its directory.
+Read every applicable guide on the path to the work. State any authorized
+local exception at the scope where it applies.
 
-- Keep shared policy and authority locations in the root `AGENTS.md`. Apply the
-  root guide and each nested guide on the path to the work.
-- Add a nested guide for a durable scope distinction that helps the agent
-  choose or load instructions. Keep the hierarchy shallow, usually three
-  levels or fewer including the root. Use deeper scopes when they improve
-  clarity or avoid loading irrelevant instructions.
-- Extract repeated procedures into reusable Skills. Give each Skill a clear
-  description, explain its steps and checks in its body, and link to deeper
-  details from the step that needs them.
-- Use scoped Skill triggers to express local facts such as an affected
-  artifact, an indirect signal, or a prerequisite. Keep detailed procedures in
-  the Skill. Resolve or link to unfamiliar terms where they are introduced.
-- When guides become long, repetitive, or stale, tighten the wording, move
-  material to the scope that owns it, or extract shared procedures. Preserve
-  applicable constraints and routing as you reorganize.
+Prefer a small hierarchy, usually three levels or fewer including the root.
+Introduce a deeper guide when a durable local boundary makes the instructions
+clearer or reduces unrelated context. If there is a directory map or guide
+inventory, keep it current and show the locations of scoped guides. Link to
+Skills from relevant workflows.
 
-## Improve from evidence
+Keep policy and local triggers in `AGENTS.md`. Extract recurring procedures
+into a shared Skill. When instructions grow long or repetitive, tighten them,
+move them to the owning scope, or replace repeated detail with references.
+Preserve the constraints that still apply.
 
-1. Record the observation that warrants the change, such as a user correction,
-   a reproducible tool mismatch, or substantial duplicated guidance.
-2. Find the instruction that caused the problem or identify the missing rule.
-   Check the tool's current behavior and the instructions that apply around it.
-3. Revise the smallest authorized set of files. Preserve existing policy and
-   local edits. Bring unresolved decisions about policy or authority to the
-   workspace owner.
-4. Verify that affected links resolve, scoped guides agree with their
-   ancestors, and a representative task discovers the intended Skill. Report
-   what prompted the change and where the updated guidance lives.
+## Skill design
+
+Name managed Skills with the reserved prefix. Match the directory name to
+the frontmatter `name`. Check the full name and prefix against the Skills
+visible to the agent, including user, plugin, and bundled Skills. Preserve
+external Skill names. Update paths, frontmatter, links, and triggers together
+during an authorized rename.
+
+Write a concise description that distinguishes when the Skill is needed.
+In the body, state its scope, important decisions, constraints, and checks.
+Link to another Skill at the step that needs it. Record workspace-specific
+assumptions where they affect execution, such as the actual path base,
+required tools, authoritative inputs, or state that must survive a run.
+
+## Skill trigger guidance
+
+A trigger in `AGENTS.md` should tell the agent when a Skill applies in that scope.
+Add information the description leaves implicit, such as a local artifact, an
+indirect signal, a prerequisite, or required workflow order. Keep the procedure
+in the Skill. For example, link to a link-review Skill when moving a page
+requires reviewing inbound links even if its content is unchanged.
+
+## Terminology and references
+
+Use established terms when they make instructions clearer and shorter. Keep one
+meaning per term and link to the passage that defines it when readers may lack
+the context. Define a local term in its owning guide when it names a distinct
+concept. Use the workspace's language conventions.
+
+When local guidance relies on Doctidex, find the installed `doctidex` Skill and
+link to its `SKILL.md` or the relevant packaged heading. Apply this to
+scaffolding, workspace selection, CLI behavior, and reference workflows as
+needed. State the local trigger or decision in the local file. Use the installed
+documentation for the shared definition or behavior. Form each relative link
+from the local file using it, and verify it against the actual installation.
+
+## Evidence-led maintenance
+
+Review guidance when a user corrects it, a repeatable tool result contradicts
+it, a tool changes, or instructions grow long or duplicated. Trace the evidence
+to the owning guide or Skill. Verify current behavior where practical.
+
+Make the smallest authorized change. Clarify a trigger, correct a description
+or procedure, remove stale wording, or extract shared guidance as appropriate.
+Preserve unrelated policy and local edits. Record the observation and the
+resulting change.
+
+## Review
+
+- Trace a representative task through its applicable guides and Skills.
+- Confirm scoped guides extend their ancestors and triggers add useful local
+  context.
+- Verify Skill names, descriptions, managed prefixes, and links to definitions.
+- Check that shared procedures have one home and that maps and inventories
+  reflect the workspace.
+- Report unresolved policy or authority decisions to the workspace owner.
