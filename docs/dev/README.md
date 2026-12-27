@@ -38,7 +38,7 @@ discussion and implementation history in the owning issue.
 ## Build and package
 
 `npm run build` emits ESM into `dist/`. `npm pack` runs this build through
-the package's `prepack` script. The packaged CLI runs the emitted
+the `@wh3r0/doctidex` package's `prepack` script. The packaged CLI runs
 `dist/cli.mjs`. The build materializes both `docs/user/` and `docs/design/`
 inside `dist/bundled-skill/docs/`. Edit the canonical guides in `docs/`.
 Edit task routing and the local builder template under

@@ -6,9 +6,10 @@ trees and ordinary directories.
 
 ## Get started
 
-Use Node.js 24 or newer and Git on PATH. From a Doctidex source checkout, run
-`npm pack` to build a local package, then `npm install -g <archive.tgz>` to
-install it. Run `doctidex --help` to see the available commands.
+Use Node.js 24 or newer and Git on PATH. The npm package is `@wh3r0/doctidex`.
+From a Doctidex source checkout, run `npm pack` to build a local archive,
+then `npm install -g <archive.tgz>` to install it. Run `doctidex --help` to
+see the available commands.
 
 From the intended workspace, run:
 

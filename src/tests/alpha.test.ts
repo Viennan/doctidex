@@ -16,8 +16,10 @@ test('packages and installs the CLI and restores a distributed manifest', (t) =>
   const npm = (args: string[], cwd = staging) => execFileSync('npm',
     [...args, '--offline', '--no-audit', '--no-fund'], { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const [pack] = JSON.parse(npm(['pack', '--json']));
+  assert.equal(pack.name, '@wh3r0/doctidex');
   const install = join(directory, 'installed');
   npm(['install', '--prefix', install, '--ignore-scripts', join(staging, pack.filename)], workspace);
+  assert.ok(existsSync(join(install, 'node_modules', '@wh3r0', 'doctidex', 'package.json')));
   const program = join(install, 'node_modules', '.bin', 'doctidex');
 
   const help = spawnSync(program, ['--help'], { cwd: workspace, env, encoding: 'utf8' });
