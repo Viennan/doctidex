@@ -1,1 +1,0 @@
-../../../docs/user/validate.md
