@@ -55,7 +55,9 @@ package before considering setup complete.
 ## Select and publish a version
 
 Choose a SemVer version before creating the release. Update both root package
-version fields without creating a Git tag, review the diff, commit, and push:
+version fields without creating a Git tag, review the diff, commit, and push.
+The root README is also the npm package page. Update its install channel and
+release wording alongside the selected version before publication:
 
 ```sh
 npm version --no-git-tag-version 3.0.0-alpha.1

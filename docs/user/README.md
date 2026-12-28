@@ -6,10 +6,12 @@ trees and ordinary directories.
 
 ## Get started
 
-Use Node.js 24 or newer and Git on PATH. The npm package is `@wh3r0/doctidex`.
+Use Node.js 24 or newer and Git on PATH. To install from the npm alpha channel,
+run `npm install --global @wh3r0/doctidex@alpha`.
+
 From a Doctidex source checkout, run `npm pack` to build a local archive,
-then `npm install -g <archive.tgz>` to install it. Run `doctidex --help` to
-see the available commands.
+then `npm install --global <archive.tgz>` to install it. Run `doctidex --help`
+to see the available commands.
 
 From the intended workspace, run:
 

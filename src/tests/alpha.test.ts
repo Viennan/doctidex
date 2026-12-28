@@ -5,12 +5,15 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fixture } from './fixture.ts';
 
-// Exercise the packaged executable and bundled Skill from a fresh consumer workspace.
+// Verify the published README, license, CLI, and bundled Skill in a fresh consumer workspace.
 test('packages and installs the CLI and restores a distributed manifest', (t) => {
   const { directory, workspace, env, cli, remote, git } = fixture(t);
   const staging = join(directory, 'package');
   mkdirSync(staging);
   cpSync(new URL('../../package.json', import.meta.url), join(staging, 'package.json'));
+  for (const file of ['README.md', 'LICENSE']) {
+    cpSync(new URL('../../' + file, import.meta.url), join(staging, file));
+  }
   cpSync(new URL('../', import.meta.url), join(staging, 'src'), { recursive: true, verbatimSymlinks: true });
   cpSync(new URL('../../docs/', import.meta.url), join(staging, 'docs'), { recursive: true });
   const npm = (args: string[], cwd = staging) => execFileSync('npm',
@@ -19,7 +22,11 @@ test('packages and installs the CLI and restores a distributed manifest', (t) =>
   assert.equal(pack.name, '@wh3r0/doctidex');
   const install = join(directory, 'installed');
   npm(['install', '--prefix', install, '--ignore-scripts', join(staging, pack.filename)], workspace);
-  assert.ok(existsSync(join(install, 'node_modules', '@wh3r0', 'doctidex', 'package.json')));
+  const installedPackage = join(install, 'node_modules', '@wh3r0', 'doctidex');
+  assert.equal(JSON.parse(readFileSync(join(installedPackage, 'package.json'), 'utf8')).license, 'MIT');
+  for (const file of ['README.md', 'LICENSE']) {
+    assert.deepEqual(readFileSync(join(installedPackage, file)), readFileSync(join(staging, file)));
+  }
   const program = join(install, 'node_modules', '.bin', 'doctidex');
 
   const help = spawnSync(program, ['--help'], { cwd: workspace, env, encoding: 'utf8' });
