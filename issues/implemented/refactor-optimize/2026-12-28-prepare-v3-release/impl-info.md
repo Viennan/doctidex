@@ -1,6 +1,6 @@
 # Implementation record
 
-Work is on the new local branch `codex/v3-release-prep`, based on the
+Work was performed on the branch `codex/v3-release-prep`, based on the
 current `main`. The user requested review before a release attempt.
 
 Added a root MIT License and `license: MIT` package metadata. Reworked the
@@ -27,3 +27,12 @@ verified, packed, and published `3.0.0-alpha.1` to npm and GitHub Packages. npm
 metadata confirmed the `alpha` tag and the MIT license. The stable release
 preparation uses the stable install command and targets the release tag in the
 README's hosted documentation and license links.
+
+The stable `v3.0.0` release at commit `2b62ee3` also passed all three Actions
+jobs and published `@wh3r0/doctidex@3.0.0`. The public npm registry reports
+`latest: 3.0.0` and `alpha: 3.0.0-alpha.1`. The maintainer also confirmed
+the release on the npm package page. The GitHub Packages job reported a
+successful publish. Package visibility remains unverified because the
+registry requires authentication for the metadata request.
+
+The user approved the issue for `implemented` status on 2026-12-28.
