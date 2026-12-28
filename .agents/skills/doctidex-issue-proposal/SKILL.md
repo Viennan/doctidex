@@ -1,43 +1,47 @@
 ---
 name: doctidex-issue-proposal
-description: Develop or refine a proposed Issue Note in docs/dev/issues; keep the proposal focused on problem, impact, and approach while treating user input as discussion rather than implementation.
+description: Turn an unclear or fragmented request into a reviewed issue proposal with feasibility, impact, conflicts, and meaningful alternatives. Use during the proposed issue status.
 ---
 
 # Doctidex Issue Proposal
 
-This is a guide, not a script. It owns how to create and refine an Issue Note in `proposed/`. Read the [Issue Note README](../../../docs/dev/issues/README.md) for the proposed skeleton and [docs/dev/issues/AGENTS.md](../../../docs/dev/issues/AGENTS.md) for routing and triggers.
+This is a guide, not a script. Use it to clarify the request and its decision boundary before detailed solution design begins.
 
-## Authorization boundary
+## Scope
 
-A proposed Issue Note does not authorize substantive, non-trivial repository changes. Do not change code, documentation outside the Issue Note, or other repository state while the issue is only proposed.
+This Skill applies to an issue under the `proposed` status in the repository issue root. The issue-management Skill defines the directory layout and lifecycle. Keep proposal work in the issue package unless the user explicitly authorizes work beyond the proposal.
 
-By default, treat user comments, quotes, or instructions about code or documents as discussion for the proposal, not as commands to edit those files. When a user quotes text or code and says how it should behave, use that information to improve the proposal; do not apply it to the repository.
+## Capture and clarify the request
 
-To perform substantive changes, the issue must leave `proposed/` and receive explicit authorization for that change.
+Record the user's original intent, including meaningful constraints, examples, uncertainty, and unresolved wording. Preserve the distinction between what the user explicitly requested and what the agent inferred.
 
-## Purpose
+Combine fragmented messages and relevant context into a structured statement of the problem, desired outcome, users or systems affected, constraints, and acceptance signals. Remove ambiguity by stating the interpretations that the proposal relies on. Surface missing facts that could change the direction.
 
-Keep proposal work focused on:
+## Analyze feasibility and impact
 
-- the problem to solve;
-- the likely impact;
-- a solution approach.
+Assess feasibility at the level needed to decide whether the proposal is worth pursuing. Identify affected user surfaces, domain concepts, architecture, code boundaries, tests, documents, workflows, and compatibility expectations. Read the current design and implementation where they provide evidence.
 
-Do not move into detailed design or implementation planning while the issue remains `proposed/`; those phases use [doctidex-issue-design](../doctidex-issue-design/SKILL.md) and [doctidex-issue-impl](../doctidex-issue-impl/SKILL.md).
+Call out likely conflicts with existing features, behavior, architecture, domain language, or repository processes. Do not resolve a conflict by silently narrowing the request. State the decision that remains open or the evidence that supports a resolution.
 
-## Workflow
+Do not write detailed solution design in this phase. Describe consequences and decision boundaries, not classes, functions, exhaustive validation paths, or implementation sequencing.
 
-- Match the user input to an active proposed Issue Note using the routing rule in [docs/dev/issues/AGENTS.md](../../../docs/dev/issues/AGENTS.md). When no matching proposed Issue Note exists, apply the triggers in that `AGENTS.md` before creating one; use [doctidex-issue-maintenance](../doctidex-issue-maintenance/SKILL.md) to create a new proposal only when the input warrants it, such as a non-trivial change.
-- Search active issues for related or decision-affecting context before updating the proposal.
-- Read relevant documentation and code only to understand the problem and impact; do not edit them.
-- Update `## Problem`, `## Proposal`, `## Alternatives considered`, `## Acceptance criteria`, and `## Risks` as understanding improves.
+## Consider alternatives
+
+Consider a small number of credible alternatives, including the user's apparent direction and a materially different path when current design, implementation state, or established industry practice suggests one. Where evidence supports it, consider a meaningful addition or amendment that strengthens the original direction as well as a distinct alternative. An alternative must change the decision surface or offer a meaningful trade-off. Do not manufacture minor improvements to satisfy a quota.
+
+Explain why each considered alternative may fit or fail the problem, constraints, and impact. Record unresolved alternatives as questions rather than pretending the evidence is stronger than it is.
+
+## Direction approval
+
+By default, present the normalized request, feasibility and impact analysis, conflicts, and alternatives to the user and request confirmation of the direction before moving the issue to `processing`. If the user explicitly directs the work to proceed with a stated direction, treat that instruction as the confirmation and record it in the proposal.
 
 ## Review
 
-After refining the proposal, verify that:
+Before handoff, verify that:
 
-- the problem, impact, and solution approach are stated;
-- no substantive repository change was made from the proposed state;
-- user quotes and instructions were treated as discussion rather than edits;
-- related active issues were searched and their links remain valid;
-- the prose is calibrated using [doctidex-prose-standard](../doctidex-prose-standard/SKILL.md).
+- the proposal preserves the original request and distinguishes inference;
+- the problem and desired outcome are coherent and testable at a high level;
+- feasibility, impact, and conflicts are explicit;
+- alternatives are credible and materially different where included;
+- no detailed solution design has leaked into the proposal;
+- direction confirmation is recorded or still requested.

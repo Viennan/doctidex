@@ -1,0 +1,25 @@
+{
+  "name": "@wh3r0/doctidex",
+  "version": "3.0.0-alpha.0",
+  "description": "Organize AI agent workspaces and load pinned Git references on demand",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wh3r0/doctidex.git"
+  },
+  "engines": { "node": ">=24" },
+  "bin": { "doctidex": "dist/cli.mjs" },
+  "files": ["dist"],
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "node src/build.ts",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "release": "node scripts/release.ts",
+    "test": "node --test src/tests/core.test.ts src/tests/workspace.test.ts src/tests/release.test.ts",
+    "test:alpha": "node --test src/tests/alpha.test.ts"
+  }
+}
