@@ -1,11 +1,11 @@
 ---
 name: doctidex-doc-maintenance
-description: Maintain Doctidex user, design, and development documentation and the bundled Skill's documentation links. Use when authoring, reorganizing, or packaging product guidance.
+description: Maintain the root README, Doctidex documentation, and the bundled Skill's guidance and links.
 ---
 
 # Doctidex Documentation Maintenance
 
-This guide covers authoring and reviewing `docs/` and the product guidance in `src/bundled-skill/`.
+This guide covers the root `README.md`, `docs/`, and the product guidance in `src/bundled-skill/`.
 
 ## Organization
 
@@ -19,11 +19,17 @@ Treat `docs/` as the detailed reference for Doctidex. Give each behavior or conc
 
 Use the official documentation of comparable tools, such as Node.js or npm, to inform page structure and depth. Write cohesive sections around concepts or workflows. Use tables for option lookup and comparisons, numbered steps for a procedure, and examples where they clarify behavior. Reserve question-and-answer treatment for a focused troubleshooting need.
 
+## Root README
+
+The root README is the entry point on GitHub and the npm package page. Introduce the product's purpose, prerequisites, installation, and a short quick start. Link to the authoritative guides for detailed workflows and behavior. Use hosted links for guides that are outside the npm archive.
+
+Review the README when a change affects product scope, supported platforms or prerequisites, package identity, release channels, quick-start commands, documentation links, or the license. Update affected text alongside the canonical documentation. Before publication, verify that the installation command selects the intended channel and that all examples match the version being shipped.
+
 ## Authority and synchronization
 
 Issue documents retain the rationale and trajectory of a decision. Non-issue documents state the current user surface and design. Avoid copying issue history into user or design docs.
 
-During `proposed` and `processing`, affected documents may temporarily lag the issue while the design and implementation are being worked out. After the user approves the verified result for `implemented` status, synchronize all affected user, design, and development documents before the issue directory moves to `implemented`. The synchronization must reflect shipped behavior and the final domain language.
+During `proposed` and `processing`, affected documents may temporarily lag the issue while the design and implementation are being worked out. After the user approves the verified result for `implemented` status, synchronize the root README and other affected documentation before the issue directory moves to `implemented`. The synchronization must reflect shipped behavior and the final domain language.
 
 ## Bundled Skill
 
@@ -42,6 +48,7 @@ When a design or implementation changes a domain model, update the affected term
 Before handoff, verify that:
 
 - each document is under the correct `docs/` subtree;
+- the root README agrees with the current package and canonical guides, and its links work from GitHub and the npm package page;
 - user docs explain usage without requiring design-document context;
 - design docs state current constraints, and implementation mappings remain discoverable from the development docs;
 - temporary issue/document drift is resolved after implemented confirmation;
