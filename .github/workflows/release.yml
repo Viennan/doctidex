@@ -1,0 +1,137 @@
+name: Publish packages
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify release and build archive
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      dist_tag: ${{ steps.metadata.outputs.dist_tag }}
+      package_file: ${{ steps.pack.outputs.package_file }}
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Verify release version
+        id: metadata
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: node scripts/verify-release.ts "$RELEASE_TAG" "$RELEASE_PRERELEASE" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Verify packaged CLI and Skill
+        run: npm run test:alpha
+
+      - name: Build the release archive
+        id: pack
+        env:
+          RELEASE_DIRECTORY: ${{ runner.temp }}/release-package
+        run: |
+          mkdir -p "$RELEASE_DIRECTORY"
+          npm pack --json --pack-destination "$RELEASE_DIRECTORY" > "$RUNNER_TEMP/npm-pack.json"
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            const [pack] = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/npm-pack.json", "utf8"));
+            writeFileSync(process.env.GITHUB_OUTPUT, "package_file=" + pack.filename + "\n", { flag: "a" });
+          '
+          cd "$RELEASE_DIRECTORY"
+          sha256sum -- *.tgz > SHA256SUMS
+
+      - name: Store the verified package archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-package-${{ github.event.release.tag_name }}
+          path: |
+            ${{ runner.temp }}/release-package/*.tgz
+            ${{ runner.temp }}/release-package/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-npm:
+    name: Publish to npm
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Download the verified package archive
+        uses: actions/download-artifact@v4
+        with:
+          name: release-package-${{ github.event.release.tag_name }}
+          path: ${{ runner.temp }}/release-package
+
+      - name: Verify the package archive
+        working-directory: ${{ runner.temp }}/release-package
+        run: sha256sum --check SHA256SUMS
+
+      - name: Publish to npm with provenance
+        env:
+          RELEASE_ARCHIVE: ${{ runner.temp }}/release-package/${{ needs.verify.outputs.package_file }}
+          NPM_DIST_TAG: ${{ needs.verify.outputs.dist_tag }}
+        run: npm publish "$RELEASE_ARCHIVE" --access public --tag "$NPM_DIST_TAG" --provenance
+
+  publish-github-packages:
+    name: Publish to GitHub Packages
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@wh3r0'
+
+      - name: Download the verified package archive
+        uses: actions/download-artifact@v4
+        with:
+          name: release-package-${{ github.event.release.tag_name }}
+          path: ${{ runner.temp }}/release-package
+
+      - name: Verify the package archive
+        working-directory: ${{ runner.temp }}/release-package
+        run: sha256sum --check SHA256SUMS
+
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ARCHIVE: ${{ runner.temp }}/release-package/${{ needs.verify.outputs.package_file }}
+          NPM_DIST_TAG: ${{ needs.verify.outputs.dist_tag }}
+        run: npm publish "$RELEASE_ARCHIVE" --registry https://npm.pkg.github.com --tag "$NPM_DIST_TAG"

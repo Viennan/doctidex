@@ -54,3 +54,9 @@ behavior.
 Use the [alpha acceptance workflow](testing.md#package-acceptance) to verify
 the package and Skill together. It builds and installs in a disposable
 workspace with isolated Git, npm, and Doctidex state.
+
+## Publish a release
+
+The release process uses a locally confirmed `gh` command and a release-tagged
+GitHub Actions workflow. See [Release packages](releasing.md) for version
+selection, token handling, npm OIDC setup, and partial-release recovery.

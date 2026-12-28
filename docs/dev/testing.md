@@ -13,7 +13,9 @@ graph reachability. Workspace tests run the CLI against disposable Git
 repositories and check user-visible outcomes such as selected contexts,
 saved pins, worktree paths, and retained local edits. Use the shared
 [TypeScript fixture](../../src/tests/fixture.ts) for stateful cases. Keep
-fixtures local so tests can run without public remotes.
+fixtures local so tests can run without public remotes. Release-command tests
+use isolated repositories and a fake GitHub CLI to verify preflight and
+confirmation behavior without contacting GitHub or using a real token.
 
 ## Isolation
 
