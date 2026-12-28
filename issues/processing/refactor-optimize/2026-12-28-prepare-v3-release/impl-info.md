@@ -19,7 +19,11 @@ against the current package and source tree. `npm run typecheck`, `npm test` (28
 `npm run test:alpha`, `actionlint .github/workflows/release.yml`, and
 `git diff --check` passed.
 
-No commit, push, tag, GitHub Release, or registry publication was performed.
-The README uses the npm alpha channel because the currently published package
-is the alpha used for pre-release validation. The user approved this work for
-review and authorized an alpha workflow run before the stable `3.0.0` release.
+The user approved the MIT, README, and maintenance changes before publication.
+They were committed and pushed on `codex/v3-release-prep`.
+
+[The alpha workflow run](https://github.com/wh3r0/doctidex/actions/runs/52281090483)
+verified, packed, and published `3.0.0-alpha.1` to npm and GitHub Packages. npm
+metadata confirmed the `alpha` tag and the MIT license. The stable release
+preparation uses the stable install command and targets the release tag in the
+README's hosted documentation and license links.

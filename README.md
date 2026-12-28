@@ -1,7 +1,7 @@
 # Doctidex
 
-[![npm alpha version](https://img.shields.io/npm/v/%40wh3r0%2Fdoctidex/alpha)](https://www.npmjs.com/package/@wh3r0/doctidex)
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![npm version](https://img.shields.io/npm/v/%40wh3r0%2Fdoctidex)](https://www.npmjs.com/package/@wh3r0/doctidex)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/wh3r0/doctidex/blob/v3.0.0/LICENSE)
 
 Doctidex organizes AI agent workspaces so agents can find the instructions and
 external material they need for a task. It works in Git repositories and ordinary
@@ -16,11 +16,10 @@ directories.
 
 ## Install
 
-Doctidex v3 is available on the npm alpha channel. You need Node.js 24 or newer
-and Git on your PATH.
+Doctidex v3 requires Node.js 24 or newer and Git on your PATH.
 
 ```sh
-npm install --global @wh3r0/doctidex@alpha
+npm install --global @wh3r0/doctidex
 doctidex --version
 ```
 
@@ -50,11 +49,11 @@ saves its commit in `.doctidex/status.json` so others can load it with
 
 ## Documentation
 
-- [User guide](https://github.com/wh3r0/doctidex/blob/main/docs/user/README.md)
-- [CLI reference](https://github.com/wh3r0/doctidex/blob/main/docs/user/cli.md)
-- [Workspace and scaffolding design](https://github.com/wh3r0/doctidex/blob/main/docs/design/README.md)
-- [Development and testing](https://github.com/wh3r0/doctidex/blob/main/docs/dev/README.md)
+- [User guide](https://github.com/wh3r0/doctidex/blob/v3.0.0/docs/user/README.md)
+- [CLI reference](https://github.com/wh3r0/doctidex/blob/v3.0.0/docs/user/cli.md)
+- [Workspace and scaffolding design](https://github.com/wh3r0/doctidex/blob/v3.0.0/docs/design/README.md)
+- [Development and testing](https://github.com/wh3r0/doctidex/blob/v3.0.0/docs/dev/README.md)
 
 ## License
 
-Doctidex is available under the [MIT License](LICENSE).
+Doctidex is available under the [MIT License](https://github.com/wh3r0/doctidex/blob/v3.0.0/LICENSE).

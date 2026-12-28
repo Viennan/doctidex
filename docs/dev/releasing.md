@@ -56,8 +56,9 @@ package before considering setup complete.
 
 Choose a SemVer version before creating the release. Update both root package
 version fields without creating a Git tag, review the diff, commit, and push.
-The root README is also the npm package page. Update its install channel and
-release wording alongside the selected version before publication:
+The root README is also the npm package page. Update the install channel and
+release wording in the README and user guide. If the README links to a release
+tag for its guides and license, update those links to the selected version.
 
 ```sh
 npm version --no-git-tag-version 3.0.0-alpha.1
