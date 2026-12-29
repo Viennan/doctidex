@@ -8,6 +8,7 @@ import { futurePath, inside, json, readText, safePath, stat } from './storage.ts
 import { transact } from './transaction.ts';
 import { bindingKey, manifestFile, readLocal, worktreePath } from './workspace.ts';
 import type { Binding, Context, LocalState } from './workspace.ts';
+import type { SkillStatus } from './skill.ts';
 
 export type Selection = Pick<Reference, 'url' | 'selector'>;
 export type Command =
@@ -225,8 +226,9 @@ function remove(context: Context, before: LocalState, next: LocalState, command:
   return { removed: summary, reclaimed };
 }
 
-export function execute(context: Context, command: Command) {
-  const info = { workspace: context.workspace, root: context.root, role: context.role, state: context.state };
+export function execute(context: Context, command: Command, skill?: SkillStatus) {
+  const info = { workspace: context.workspace, root: context.root, role: context.role, state: context.state,
+    ...(skill ? { skill } : {}) };
   if (command.kind === 'status' && context.state !== 'managed') return { ...info, diagnostic: context.diagnostic };
   if (context.state !== 'managed' && !(context.state === 'unmanaged' && command.kind === 'add' && context.canInitialize)) {
     throw new Error(context.diagnostic ?? (context.state === 'unmanaged' && !context.canInitialize && context.gitRoot

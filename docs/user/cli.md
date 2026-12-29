@@ -31,15 +31,26 @@ require a usable path. For details, see [where state is stored](workspace.md#wha
 `doctidex install [--path <skills-directory>]` installs the bundled
 `doctidex/` Skill. The default destination is `.agents/skills/` relative
 to the invocation directory. Use `--path` to select a directory directly.
-Installation is independent of workspace initialization and rejects an
-installed reference as a destination.
+Installation can initialize an eligible workspace when it needs to record the
+canonical Skill path and rejects an installed reference as a destination.
 
 On success, `path` is the path to the installed `SKILL.md`. The directory
-also contains the User Guide and Design Reference. An identical bundle can
-be installed again without changes. An existing destination with missing or
-different bundled files is reported as occupied. To install a newer bundle,
-preserve any local edits to the previous copy and choose an empty destination.
-Sibling Skills remain available.
+also contains the User Guide and Design Reference. An identical bundle can be
+installed again without changing local files. The installation records the
+canonical Skill directory in `.doctidex/status.json`.
+
+When the existing `doctidex/` directory is a recognized older bundle,
+installation places the current bundle in `doctidex/<cli-version>/` and returns
+an `upgradeRequired` result with a migration diagnostic. Read the staged Skill,
+update the workspace scaffolding and the canonical `doctidex/` directory,
+verify that its frontmatter version matches the CLI, and remove the staging
+directory. The CLI preserves the old canonical files while this work is in
+progress. An existing destination with an unrecognized identity or a
+conflicting staging directory is reported as occupied.
+
+Only the manifest-recorded canonical Skill is active for Doctidex guidance.
+The version-named directory is a migration staging directory and must not be
+used as a second active Skill.
 
 ## Inspect a context
 
@@ -51,6 +62,13 @@ references when the context is managed. They do not fetch missing pins.
 Successful workspace results identify the selected `workspace`, its owning
 `root`, its `role` (`root`, `referenced`, or `leaf`), and its `state`.
 The state describes recognition at the workspace level.
+
+Results also include `skill` for the owning root. It reports the canonical
+`path`, observed `version`, expected CLI `expectedVersion`, and
+`compatibility`. A missing version is `legacy`, a different version is
+`mismatched`, and a missing or unrecognized installation is reported
+separately. `matched-with-staging` means the active Skill is compatible and a
+stale staging directory still needs removal.
 
 | State | Meaning |
 | --- | --- |
@@ -134,6 +152,16 @@ and preserve the manifest while investigating. When a requested pin cannot
 be fetched, check the locator, Git authentication, and availability of the
 saved commit. An unloaded reference in scope for future work can remain
 unloaded until it is needed.
+
+When Skill compatibility is not `matched`, ordinary reference mutations are
+blocked. Use `status` to inspect the owning root's Skill record and run
+`doctidex install` to prepare an upgrade. `status`, `reference list`, `install`,
+`--help`, and `--version` remain available as assistive commands. A Skill
+record in a referenced worktree is external context and does not block commands
+because its version differs from the CLI used by the owning root. This does not
+replace the referenced worktree's own applicable `AGENTS.md` files and Skills.
+Read those instructions when reading or evaluating material from the referenced
+worktree.
 
 A conflicting temporary and recorded pin requires selecting which declaration
 to keep. If the temporary pin is expendable, remove it with selected

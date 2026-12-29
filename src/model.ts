@@ -3,7 +3,8 @@ import { join, resolve } from 'node:path';
 
 export type Selector = { kind: 'branch' | 'tag' | 'commit'; value: string };
 export type Reference = { url: string; selector: Selector; commit: string };
-export type Manifest = { formatVersion: 1; references: Reference[] };
+export type SkillInstallation = { path: string };
+export type Manifest = { formatVersion: 1; skill?: SkillInstallation; references: Reference[] };
 export const emptyManifest = (): Manifest => ({ formatVersion: 1, references: [] });
 const fullCommit = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 
@@ -74,6 +75,16 @@ export function manifest(value: unknown): Manifest {
   if (!value || typeof value !== 'object' || !('formatVersion' in value)) throw new Error('Invalid manifest');
   if (value.formatVersion !== 1) throw new UnsupportedFormat('Unsupported manifest format: ' + String(value.formatVersion));
   if (!('references' in value) || !Array.isArray(value.references)) throw new Error('Invalid manifest references');
+  let skill: SkillInstallation | undefined;
+  if ('skill' in value) {
+    const candidate = value.skill;
+    if (!candidate || typeof candidate !== 'object' || !('path' in candidate) || typeof candidate.path !== 'string' ||
+        !candidate.path || candidate.path.startsWith('/') || candidate.path.includes('\\') ||
+        candidate.path.split('/').some(part => !part || part === '.' || part === '..')) {
+      throw new Error('Invalid manifest Skill installation');
+    }
+    skill = { path: candidate.path };
+  }
   const seen = new Set<string>();
   const references = value.references.map((ref: Reference) => {
     if (!ref || typeof ref.url !== 'string' || typeof ref.commit !== 'string' || !fullCommit.test(ref.commit) ||
@@ -86,7 +97,7 @@ export function manifest(value: unknown): Manifest {
     seen.add(key);
     return normalized;
   });
-  return { formatVersion: 1, references };
+  return { formatVersion: 1, ...(skill ? { skill } : {}), references };
 }
 
 export class UnsupportedFormat extends Error {}

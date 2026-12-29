@@ -68,6 +68,11 @@ export function fixture(test: TestContext) {
     if (result.error) throw result.error;
     return { ...result, json: () => JSON.parse(result.stdout) };
   }
+  function install(cwd = workspace) {
+    const result = cli(['install'], cwd);
+    if (result.status !== 0) throw new Error(result.stderr);
+    return result;
+  }
   function concurrent(args: string[], cwd = workspace) {
     check(realpathSync(cwd));
     return new Promise<{ status: number | null; stdout: string; stderr: string }>((resolve, reject) => {
@@ -79,5 +84,5 @@ export function fixture(test: TestContext) {
       child.once('close', (status) => resolve({ status, stdout, stderr }));
     });
   }
-  return { directory, workspace, env, cache, git, remote, cli, concurrent };
+  return { directory, workspace, env, cache, git, remote, cli, install, concurrent };
 }

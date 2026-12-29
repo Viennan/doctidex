@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fixture } from './fixture.ts';
 
 // Verify pinned restore after a branch move and that temporary removal preserves recorded references.
 test('records pins, unloads them, and restores a selected batch on demand', (t) => {
-  const { workspace, cli, remote } = fixture(t);
+  const { workspace, cli, install, remote } = fixture(t);
   const a = remote('guide');
   const b = remote('other');
   assert.equal(cli(['status']).json().state, 'unmanaged');
+  install();
   assert.equal(cli(['reference', 'add', a.url, 'branch:main', '--record']).status, 0);
   assert.equal(cli(['reference', 'add', b.url, 'branch:main']).status, 0);
   const manifest = join(workspace, '.doctidex', 'status.json');
@@ -28,7 +29,7 @@ test('records pins, unloads them, and restores a selected batch on demand', (t) 
 
 // An implicit add in a fresh Git subtree cannot initialize a parent or the subtree.
 test('selects Git roots safely and supports exact workspace selection', (t) => {
-  const { workspace, cli, remote, git } = fixture(t);
+  const { workspace, cli, install, remote, git } = fixture(t);
   const guide = remote('guide');
   git(workspace, 'init', '-q');
   const child = join(workspace, 'child');
@@ -36,17 +37,19 @@ test('selects Git roots safely and supports exact workspace selection', (t) => {
   assert.notEqual(cli(['reference', 'add', guide.url, 'branch:main'], child).status, 0);
   assert.equal(existsSync(join(workspace, '.doctidex')), false);
   assert.equal(existsSync(join(child, '.doctidex')), false);
-  const add = cli(['--workspace', '.', 'reference', 'add', guide.url, 'branch:main', '--record'], child);
+  install();
+  const add = cli(['reference', 'add', guide.url, 'branch:main', '--record'], child);
   assert.equal(add.status, 0, add.stderr);
-  assert.equal(cli(['status'], child).json().root, child);
-  assert.equal(git(workspace, 'check-ignore', 'child/.doctidex/share/test'), 'child/.doctidex/share/test');
+  assert.equal(cli(['status'], child).json().root, workspace);
+  assert.equal(git(workspace, 'check-ignore', '.doctidex/share/test'), '.doctidex/share/test');
 });
 
 // A nested restore uses the declaring commit's pins while storing worktrees at the owning root.
 test('loads pinned outgoing references from a selected installation', (t) => {
-  const { workspace, cli, remote } = fixture(t);
+  const { workspace, cli, install, remote } = fixture(t);
   const guide = remote('guide');
   const a = remote('a');
+  install();
   mkdirSync(join(a.path, '.doctidex'));
   writeFileSync(join(a.path, '.doctidex', 'status.json'), JSON.stringify({
     formatVersion: 1,
@@ -66,8 +69,9 @@ test('loads pinned outgoing references from a selected installation', (t) => {
 
 // Simultaneous first writes must retain both manifest entries.
 test('serializes concurrent first writes', async (t) => {
-  const { cli, concurrent, remote } = fixture(t);
+  const { cli, install, concurrent, remote } = fixture(t);
   const a = remote('a'), b = remote('b');
+  install();
   const results = await Promise.all([a, b].map((r) => concurrent(
     ['reference', 'add', r.url, 'branch:main', '--record'])));
   for (const result of results) assert.equal(result.status, 0, result.stderr);
@@ -76,12 +80,13 @@ test('serializes concurrent first writes', async (t) => {
 
 // An unloaded pin beyond the selected batch is harmless, and a failed batch leaves prior bindings intact.
 test('limits restore to the selected scope and repairs a manually deleted link', (t) => {
-  const { workspace, cli, remote } = fixture(t);
+  const { workspace, cli, install, remote } = fixture(t);
   const guide = remote('guide');
   const other = remote('other');
-  mkdirSync(join(workspace, '.doctidex'));
+  install();
   const missing = '1234567890123456789012345678901234567890';
-  writeFileSync(join(workspace, '.doctidex/status.json'), JSON.stringify({ formatVersion: 1, references: [
+  writeFileSync(join(workspace, '.doctidex/status.json'), JSON.stringify({ formatVersion: 1,
+    skill: { path: '.agents/skills/doctidex' }, references: [
     { url: guide.url, selector: { kind: 'branch', value: 'main' }, commit: guide.pin },
     { url: other.url, selector: { kind: 'commit', value: missing }, commit: missing }
   ] }));
@@ -104,9 +109,10 @@ test('limits restore to the selected scope and repairs a manually deleted link',
 
 // Bulk temporary removal keeps shared checkouts and automatic cleanup protects edited content.
 test('reclaims only clean orphan worktrees', (t) => {
-  const { workspace, cli, remote, git } = fixture(t);
+  const { workspace, cli, install, remote, git } = fixture(t);
   const guide = remote('guide');
   const other = remote('other');
+  install();
   git(guide.path, 'tag', 'main');
   assert.equal(cli(['reference', 'add', guide.url, 'branch:main', '--record']).status, 0);
   assert.equal(cli(['reference', 'add', guide.url, 'tag:main']).status, 0);
@@ -128,8 +134,9 @@ test('reclaims only clean orphan worktrees', (t) => {
 
 // Branch and tag aliases project folders and do not follow a same-name alias into a checkout.
 test('keeps branch and tag paths distinct while preserving revision folders', (t) => {
-  const { cli, remote, git } = fixture(t);
+  const { cli, install, remote, git } = fixture(t);
   const guide = remote('guide');
+  install();
   git(guide.path, 'branch', 'release/v3');
   git(guide.path, 'tag', 'release/v3');
   assert.equal(cli(['reference', 'add', guide.url, 'branch:release/v3']).status, 0);
@@ -155,8 +162,9 @@ test('rejects unowned paths and failed initialization safely', (t) => {
 
 // A failure after publication starts leaves a recovery record for the next writer.
 test('resumes a published removal after a Git subprocess failure', (t) => {
-  const { directory, env, workspace, cli, remote } = fixture(t);
+  const { directory, env, workspace, cli, install, remote } = fixture(t);
   const guide = remote('guide');
+  install();
   assert.equal(cli(['reference', 'add', guide.url, 'branch:main', '--record']).status, 0);
   const testBin = join(directory, 'bin');
   mkdirSync(testBin);
@@ -178,9 +186,10 @@ test('resumes a published removal after a Git subprocess failure', (t) => {
 
 // Git's HTTP-to-SSH rewrite can select the transport without producing a second identity or cache.
 test('updates a named reference through an equivalent remote locator', (t) => {
-  const { cache, cli, git, remote, workspace } = fixture(t);
+  const { cache, cli, git, install, remote, workspace } = fixture(t);
   const guide = remote('guide');
   const ssh = 'ssh://git@example.test/team/guide.git';
+  install();
   assert.equal(cli(['reference', 'add', guide.url, 'branch:main', '--record']).status, 0);
   const nextPin = guide.commit('new version');
   const repeated = cli(['reference', 'add', ssh, 'branch:main']);
@@ -198,9 +207,10 @@ test('updates a named reference through an equivalent remote locator', (t) => {
 
 // Recursive restore preserves separate pins and keep-direct removes only the transitive installations.
 test('keeps independent nested pins in a shared root and unloads them in bulk', (t) => {
-  const { workspace, cli, remote } = fixture(t);
+  const { workspace, cli, install, remote } = fixture(t);
   const guide = remote('guide');
   const secondPin = guide.commit('new guide');
+  install();
   const consumers = [remote('left'), remote('right')];
   for (const [index, consumer] of consumers.entries()) {
     mkdirSync(join(consumer.path, '.doctidex'));
@@ -236,10 +246,12 @@ test('keeps independent nested pins in a shared root and unloads them in bulk', 
 
 // Two roots can populate one bare cache while a reader sees a consistent workspace snapshot.
 test('coordinates a shared bare cache across roots independently of workspace reads', async (t) => {
-  const { directory, workspace, cache, cli, concurrent, remote } = fixture(t);
+  const { directory, workspace, cache, cli, install, concurrent, remote } = fixture(t);
   const guide = remote('guide');
   const otherWorkspace = join(directory, 'second');
   mkdirSync(otherWorkspace);
+  install();
+  install(otherWorkspace);
   const added = cli(['reference', 'add', guide.url, 'branch:main', '--record']);
   assert.equal(added.status, 0, added.stderr);
   const secondPin = guide.commit('second pin');
@@ -259,4 +271,66 @@ test('coordinates a shared bare cache across roots independently of workspace re
   assert.ok(realpathSync(a.path).startsWith(workspace + '/'));
   assert.ok(realpathSync(b.path).startsWith(otherWorkspace + '/'));
   assert.equal(existsSync(join(cache, 'share/git/example.test/team/guide/worktrees')), true);
+});
+
+// A recorded Skill version gates writes, stages an upgrade without overwriting local files, and exposes assistive reads.
+test('stages an incompatible bundled Skill and resumes after agent-led migration', (t) => {
+  const { workspace, cli, install, remote } = fixture(t);
+  install();
+  const skill = join(workspace, '.agents/skills/doctidex');
+  const entry = join(skill, 'SKILL.md');
+  writeFileSync(entry, readFileSync(entry, 'utf8').replace(/^version:.*$/m, 'version: 2.0.0'));
+  const guide = remote('guide');
+  const blocked = cli(['reference', 'add', guide.url, 'branch:main']);
+  assert.notEqual(blocked.status, 0);
+  assert.match(blocked.stderr, /version 2\.0\.0/);
+  assert.equal(cli(['reference', 'list']).status, 0);
+  const prepared = cli(['install']);
+  assert.equal(prepared.status, 0, prepared.stderr);
+  assert.equal(prepared.json().upgradeRequired, true);
+  const staging = join(workspace, prepared.json().skill.stagingPath);
+  assert.equal(existsSync(staging), true);
+  const migration = join(workspace, '.skill-migration');
+  cpSync(staging, migration, { recursive: true });
+  rmSync(skill, { recursive: true });
+  cpSync(migration, skill, { recursive: true });
+  rmSync(migration, { recursive: true });
+  assert.equal(cli(['status']).json().skill.compatibility, 'matched');
+  assert.equal(cli(['reference', 'add', guide.url, 'branch:main']).status, 0);
+});
+
+// A pre-versioned bundle is treated as legacy and receives the same staged upgrade path.
+test('stages an upgrade for a legacy bundled Skill without a version field', (t) => {
+  const { workspace, cli, install } = fixture(t);
+  install();
+  const entry = join(workspace, '.agents/skills/doctidex/SKILL.md');
+  writeFileSync(entry, readFileSync(entry, 'utf8').replace(/^version:.*\n/m, ''));
+  const prepared = cli(['install']);
+  assert.equal(prepared.status, 0, prepared.stderr);
+  assert.equal(prepared.json().skill.compatibility, 'legacy');
+  assert.equal(prepared.json().skill.stagingPath.endsWith('/3.0.0'), true);
+});
+
+// A referenced repository may carry a different Skill version because only the owning root supplies active guidance.
+test('does not check bundled Skill compatibility inside a referenced worktree', (t) => {
+  const { cli, install, remote } = fixture(t);
+  install();
+  const guide = remote('guide');
+  const referencedSkill = join(guide.path, '.agents/skills/doctidex');
+  mkdirSync(referencedSkill, { recursive: true });
+  writeFileSync(join(referencedSkill, 'SKILL.md'), [
+    '---', 'name: doctidex', 'version: 2.0.0', 'description: old', '---', ''
+  ].join('\n'));
+  mkdirSync(join(guide.path, '.doctidex'));
+  writeFileSync(join(guide.path, '.doctidex/status.json'), JSON.stringify({
+    formatVersion: 1, skill: { path: '.agents/skills/doctidex' }, references: []
+  }));
+  guide.commit('referenced Skill');
+  const added = cli(['reference', 'add', guide.url, 'branch:main', '--record']);
+  assert.equal(added.status, 0, added.stderr);
+  const path = cli(['reference', 'list']).json().references[0].path;
+  const nested = cli(['status'], path);
+  assert.equal(nested.status, 0, nested.stderr);
+  assert.equal(nested.json().role, 'referenced');
+  assert.equal(nested.json().skill.compatibility, 'matched');
 });

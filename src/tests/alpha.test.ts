@@ -36,6 +36,8 @@ test('packages and installs the CLI and restores a distributed manifest', (t) =>
   assert.equal(cli(['install'], workspace, program).status, 0);
   const skill = join(workspace, '.agents/skills/doctidex');
   const entry = join(skill, 'SKILL.md');
+  assert.match(readFileSync(entry, 'utf8'), /^version: 3\.0\.0$/m);
+  assert.match(readFileSync(entry, 'utf8'), /Also read and follow the referenced worktree's applicable/);
   const scaffolding = join(skill, 'scaffolding.md');
   const builderTemplate = join(skill, 'scaffolding-builder-template.md');
   const references = ['user', 'design'].flatMap(section => {
@@ -74,9 +76,9 @@ test('packages and installs the CLI and restores a distributed manifest', (t) =>
   assert.equal(existsSync(join(skill, 'docs/dev')), false);
   const edited = join(skill, 'docs/user/cli.md');
   writeFileSync(edited, 'local notes');
-  assert.notEqual(cli(['install'], workspace, program).status, 0);
+  assert.equal(cli(['install'], workspace, program).status, 0);
   assert.equal(readFileSync(edited, 'utf8'), 'local notes');
-  assert.equal(existsSync(join(workspace, '.doctidex')), false);
+  assert.equal(existsSync(join(workspace, '.doctidex/status.json')), true);
 
   git(workspace, 'init', '-q');
   const remoteGuide = remote('guide');
@@ -89,6 +91,9 @@ test('packages and installs the CLI and restores a distributed manifest', (t) =>
   const distributed = join(directory, 'distributed');
   git(workspace, 'clone', '-q', '--', workspace, distributed);
   remoteGuide.commit('moved branch');
+  assert.equal(cli(['status'], distributed, program).json().skill.compatibility, 'missing');
+  assert.equal(cli(['install'], distributed, program).status, 0);
+  assert.equal(cli(['status'], distributed, program).json().skill.compatibility, 'matched');
   assert.equal(cli(['status'], distributed, program).json().references[0].availability, 'unloaded');
   const coldCache = { DOCTIDEX_HOME: join(directory, 'distributed-cache') };
   const restored = cli(['restore'], distributed, program, coldCache);
