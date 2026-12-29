@@ -1,5 +1,6 @@
 ---
 name: doctidex
+version: __DOCTIDEX_VERSION__
 description: Organize AI agent workspaces with scoped AGENTS.md files, reusable Skills, and pinned Git references. Use when establishing or improving agent guidance or when finding, loading, or managing external context.
 ---
 
@@ -36,6 +37,17 @@ restoring, adding, updating, and unloading. Check
 [workspace selection](docs/user/workspace.md#selected-context-and-owning-root)
 before writing from a subdirectory or an installed reference.
 
+Doctidex fetches one history layer by default because most tasks only need the
+tree and files at the pinned commit. Use `--depth <positive-integer>` for a
+bounded history, or `--depth full` and `--depth 0` for complete history, on
+`reference add`, `reference update`, or `restore`. Fetch depth is local cache
+state and is not recorded in the workspace manifest or reference identity.
+
+When parent history is needed for reading a pinned reference, use a Git
+history-enrichment operation from its installed worktree, such as
+`git fetch --deepen` or `git fetch --unshallow`. Preserve the worktree's current
+detached `HEAD` commit. The additional history remains local cache state.
+
 ## Look up precise behavior
 
 The installed guides match the CLI that supplied this Skill.
@@ -44,3 +56,29 @@ The installed guides match the CLI that supplied this Skill.
 [CLI Reference](docs/user/cli.md) for syntax, results, and diagnostics.
 The [Design Reference](docs/design/README.md) defines workspace ownership,
 the reference graph, state publication, and scaffolding.
+
+## Upgrade this Skill
+
+The `version` in this file's frontmatter identifies the CLI version this Skill
+supports. Doctidex records the canonical Skill directory in the owning
+workspace's `.doctidex/status.json` and checks that version before ordinary
+reference changes.
+
+When the CLI reports a Skill mismatch, run `doctidex install`. If the existing
+`doctidex/` directory is recognized, the CLI places the new bundle in a
+version-named child directory and reports its path. Read that staged Skill and
+its bundled guides before changing the workspace's `AGENTS.md` hierarchy,
+managed Skills, links, triggers, or the old bundled Skill.
+
+Bring the canonical `doctidex/` directory to the reported CLI version, preserve
+intentional local guidance, remove the version-named staging directory, and
+run `doctidex status`. Only the manifest-recorded canonical Skill is the active
+Doctidex Skill. The staging directory is temporary and must not remain as a
+second active copy.
+
+When a command starts inside a referenced worktree, use the owning root's
+active Doctidex Skill for Doctidex CLI operations and Skill compatibility
+checks. Also read and follow the referenced worktree's applicable
+`AGENTS.md` files and Skills when reading or evaluating material from that
+worktree. The referenced repository may carry a different
+Doctidex Skill version because it is external context for the current task.

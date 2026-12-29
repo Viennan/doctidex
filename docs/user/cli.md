@@ -26,20 +26,37 @@ argument that contains special characters or whitespace. See the
 override is resolved from the invocation directory. Cache-dependent commands
 require a usable path. For details, see [where state is stored](workspace.md#what-travels-with-a-workspace).
 
+Fetch-triggering commands accept `--depth <depth>`. The default is `1`, which
+fetches the selected commit and its tree without requiring parent history. A
+positive integer requests that many history layers. `--depth full` and
+`--depth 0` request complete history. The option applies to `reference add`,
+`reference update`, and `restore`, and is not recorded in workspace state.
+
 ## Skill installation
 
 `doctidex install [--path <skills-directory>]` installs the bundled
 `doctidex/` Skill. The default destination is `.agents/skills/` relative
 to the invocation directory. Use `--path` to select a directory directly.
-Installation is independent of workspace initialization and rejects an
-installed reference as a destination.
+Installation can initialize an eligible workspace when it needs to record the
+canonical Skill path and rejects an installed reference as a destination.
 
 On success, `path` is the path to the installed `SKILL.md`. The directory
-also contains the User Guide and Design Reference. An identical bundle can
-be installed again without changes. An existing destination with missing or
-different bundled files is reported as occupied. To install a newer bundle,
-preserve any local edits to the previous copy and choose an empty destination.
-Sibling Skills remain available.
+also contains the User Guide and Design Reference. An identical bundle can be
+installed again without changing local files. The installation records the
+canonical Skill directory in `.doctidex/status.json`.
+
+When the existing `doctidex/` directory is a recognized older bundle,
+installation places the current bundle in `doctidex/<cli-version>/` and returns
+an `upgradeRequired` result with a migration diagnostic. Read the staged Skill,
+update the workspace scaffolding and the canonical `doctidex/` directory,
+verify that its frontmatter version matches the CLI, and remove the staging
+directory. The CLI preserves the old canonical files while this work is in
+progress. An existing destination with an unrecognized identity or a
+conflicting staging directory is reported as occupied.
+
+Only the manifest-recorded canonical Skill is active for Doctidex guidance.
+The version-named directory is a migration staging directory and must not be
+used as a second active Skill.
 
 ## Inspect a context
 
@@ -51,6 +68,13 @@ references when the context is managed. They do not fetch missing pins.
 Successful workspace results identify the selected `workspace`, its owning
 `root`, its `role` (`root`, `referenced`, or `leaf`), and its `state`.
 The state describes recognition at the workspace level.
+
+Results also include `skill` for the owning root. It reports the canonical
+`path`, observed `version`, expected CLI `expectedVersion`, and
+`compatibility`. A missing version is `legacy`, a different version is
+`mismatched`, and a missing or unrecognized installation is reported
+separately. `matched-with-staging` means the active Skill is compatible and a
+stale staging directory still needs removal.
 
 | State | Meaning |
 | --- | --- |
@@ -71,8 +95,8 @@ single reference's presence in the manifest.
 ## Add and update
 
 ```text
-doctidex [--workspace <directory>] reference add <url> <selector> [--record]
-doctidex [--workspace <directory>] reference update <url> <branch-or-tag>
+doctidex [--workspace <directory>] reference add <url> <selector> [--record] [--depth <depth>]
+doctidex [--workspace <directory>] reference update <url> <branch-or-tag> [--depth <depth>]
 ```
 
 Run either command in the owning root. `add` loads one reference.
@@ -85,12 +109,13 @@ workspace.
 `update` resolves the branch or tag of an existing reference and retains
 its recorded or temporary status. A commit selector has no update operation.
 Both commands return the requested entry in `references`, with its pin and
-local availability. See [adding and promoting references](references.md#add-record-or-update).
+local availability. Add `--depth` when the operation needs a different fetch
+depth. See [adding and promoting references](references.md#add-record-or-update).
 
 ## Restore
 
 ```text
-doctidex [--workspace <directory>] restore [--ref <url> <selector> … | --direct | --all]
+doctidex [--workspace <directory>] restore [--depth <depth>] [--ref <url> <selector> … | --direct | --all]
 ```
 
 Choose one scope. Repeat the `--ref` pair for a batch of selected direct
@@ -99,8 +124,9 @@ references. The default, `--direct`, requests all direct entries.
 from the selected context, including within a reachable referenced
 workspace. Restore uses saved commits. Its `references` result describes
 the requested direct entries. Within a loaded installation, use
-`reference list` to inspect that installation's outgoing bindings. See
-[restoration workflows](references.md#load-recorded-pins).
+`reference list` to inspect that installation's outgoing bindings. Add
+`--depth` when missing pins need a different fetch depth. See [restoration
+workflows](references.md#load-recorded-pins).
 
 ## Remove
 
@@ -134,6 +160,21 @@ and preserve the manifest while investigating. When a requested pin cannot
 be fetched, check the locator, Git authentication, and availability of the
 saved commit. An unloaded reference in scope for future work can remain
 unloaded until it is needed.
+
+A shallow fetch failure does not trigger an automatic full-history retry. Retry
+with a greater depth, `--depth full`, or `--depth 0`. You can also enrich the
+history from an installed reference worktree with a Git fetch operation that
+leaves its current detached `HEAD` commit unchanged.
+
+When Skill compatibility is not `matched`, ordinary reference mutations are
+blocked. Use `status` to inspect the owning root's Skill record and run
+`doctidex install` to prepare an upgrade. `status`, `reference list`, `install`,
+`--help`, and `--version` remain available as assistive commands. A Skill
+record in a referenced worktree is external context and does not block commands
+because its version differs from the CLI used by the owning root. This does not
+replace the referenced worktree's own applicable `AGENTS.md` files and Skills.
+Read those instructions when reading or evaluating material from the referenced
+worktree.
 
 A conflicting temporary and recorded pin requires selecting which declaration
 to keep. If the temporary pin is expendable, remove it with selected

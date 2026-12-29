@@ -21,6 +21,9 @@ The regular file `.doctidex/status.json` is the portable manifest. Its
 ```json
 {
   "formatVersion": 1,
+  "skill": {
+    "path": ".agents/skills/doctidex"
+  },
   "references": [
     {
       "url": "https://github.com/example/guide.git",
@@ -30,6 +33,12 @@ The regular file `.doctidex/status.json` is the portable manifest. Its
   ]
 }
 ```
+
+The optional `skill.path` records the canonical Doctidex Skill directory
+relative to the owning workspace. It uses `/` separators and cannot escape the
+workspace. A manifest without this field is a legacy unregistered workspace
+until `doctidex install` records its Skill path. The manifest format remains
+version 1.
 
 Each declaration stores a credential-free remote locator, a selector of kind
 `branch`, `tag`, or `commit`, and a full lowercase 40- or 64-character hex
@@ -43,6 +52,11 @@ Doctidex writes recorded entries in deterministic order. In a Git workspace the
 user stages and commits the manifest. A pinned referenced workspace obtains
 its declarations from the committed tree, so its local view cannot change
 those pins.
+
+The active Skill check applies to the owning root of the current command. A
+manifest committed inside a referenced worktree can carry its own Skill path
+and version, but the current CLI does not compare that metadata. Referenced
+worktrees are external context and can use a different CLI and Skill version.
 
 ## Context selection
 
@@ -60,12 +74,13 @@ ending at the Git working-tree root inside Git and before the user home or
 filesystem root outside Git. An invalid or unsupported candidate stops the
 search. Git administrative areas cannot become workspaces.
 
-A first reference add can initialize an eligible directory. For implicit
-selection, a fresh Git workspace can initialize at the working-tree root and
-a fresh ordinary workspace at the current directory. An explicit selection
-can name a Git subdirectory. Reads, restore, removal, and Skill installation
-do not initialize workspaces. The CLI checks reserved paths before publication
-and revalidates context under root coordination.
+A first reference add can initialize an eligible directory. Skill installation
+can also initialize an eligible workspace when it needs to record the
+canonical Skill path. For implicit selection, a fresh Git workspace can
+initialize at the working-tree root and a fresh ordinary workspace at the
+current directory. An explicit selection can name a Git subdirectory. Reads,
+restore, and removal do not initialize workspaces. The CLI checks reserved
+paths before publication and revalidates context under root coordination.
 
 ## Storage boundaries
 

@@ -1,7 +1,7 @@
 # Doctidex
 
 [![npm version](https://img.shields.io/npm/v/%40wh3r0%2Fdoctidex)](https://www.npmjs.com/package/@wh3r0/doctidex)
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/wh3r0/doctidex/blob/v3.0.0/LICENSE)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/wh3r0/doctidex/blob/v3.1.0/LICENSE)
 
 Doctidex organizes AI agent workspaces so agents can find the instructions and
 external material they need for a task. It works in Git repositories and ordinary
@@ -49,11 +49,11 @@ saves its commit in `.doctidex/status.json` so others can load it with
 
 ## Documentation
 
-- [User guide](https://github.com/wh3r0/doctidex/blob/v3.0.0/docs/user/README.md)
-- [CLI reference](https://github.com/wh3r0/doctidex/blob/v3.0.0/docs/user/cli.md)
-- [Workspace and scaffolding design](https://github.com/wh3r0/doctidex/blob/v3.0.0/docs/design/README.md)
-- [Development and testing](https://github.com/wh3r0/doctidex/blob/v3.0.0/docs/dev/README.md)
+- [User guide](https://github.com/wh3r0/doctidex/blob/v3.1.0/docs/user/README.md)
+- [CLI reference](https://github.com/wh3r0/doctidex/blob/v3.1.0/docs/user/cli.md)
+- [Workspace and scaffolding design](https://github.com/wh3r0/doctidex/blob/v3.1.0/docs/design/README.md)
+- [Development and testing](https://github.com/wh3r0/doctidex/blob/v3.1.0/docs/dev/README.md)
 
 ## License
 
-Doctidex is available under the [MIT License](https://github.com/wh3r0/doctidex/blob/v3.0.0/LICENSE).
+Doctidex is available under the [MIT License](https://github.com/wh3r0/doctidex/blob/v3.1.0/LICENSE).

@@ -31,3 +31,18 @@ particular set of references and point to the
 [reference workflows](docs/user/references.md) for the procedure. Check the
 actual installed path and heading from the location of each local file. See
 [terminology and reference links](docs/design/scaffolding.md#terminology-and-reference-links).
+
+## Upgrade the installed Doctidex Skill
+
+When the CLI reports that the installed Skill version differs from the CLI,
+run `doctidex install` and read the version-named staging Skill it reports.
+Use its current guidance to review the applicable `AGENTS.md` files and managed
+Skills, then update the canonical Doctidex Skill and any local scaffolding that
+depends on the older guidance. Verify that the canonical frontmatter version
+matches the CLI, remove the staging directory, and run `doctidex status`.
+
+The manifest-recorded canonical Skill is the only active Doctidex Skill for the
+owning workspace's CLI operations. A staging directory is temporary. A
+referenced worktree can carry a different Skill version because its files are
+external context, but read and follow that worktree's applicable `AGENTS.md`
+files and Skills when reading or evaluating its contents.

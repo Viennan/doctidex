@@ -18,12 +18,23 @@ copying it and restore the references needed for a task.
 | `.doctidex/local/` | Private state in the owning root, including temporary declarations, current bindings, ownership, and incomplete operations. |
 | `<doctidex-home>/share/git/` | Bare Git repositories that supply objects for worktrees across root workspaces. |
 
+The manifest can also record the canonical bundled Skill directory in its
+workspace-relative `skill.path` field. The active CLI checks that directory's
+Skill version against its own version. A Skill carried inside a referenced
+worktree remains external context and is not checked against the CLI operating
+the owning root.
+
 In a Git workspace, include `.doctidex/status.json` in version control. The CLI
 maintains scoped ignore rules for `share/` and `local/`. Check the manifest's
 `tracked` and `ignored` fields in `status`; staging and committing require
 normal Git commands. In an ordinary workspace, include the manifest in the copy
 you distribute. Generated worktrees, local state, and the home cache remain
 local. Temporary references do not appear in the manifest.
+
+Installing the Skill can initialize an eligible workspace so the canonical
+Skill path can be recorded. When a manifest has no Skill record, `status`
+reports the unregistered state and `doctidex install` can add the record while
+preserving the reference declarations.
 
 The effective Doctidex home defaults to `$HOME/.doctidex`. Set
 `DOCTIDEX_HOME` to use a different cache. The CLI uses it when an operation
@@ -80,6 +91,12 @@ root. Their branch or tag links can still point to different pins. A path that
 exists on disk may be an installation shared with another reference or an
 orphan awaiting cleanup. Use the selected context's `reference list` to
 confirm that the intended binding is loaded, then browse the returned path.
+
+Doctidex fetches one history layer by default. If more parent history is needed
+for reading a pinned reference, use `--depth` during a fetch-triggering command
+or run a Git history-enrichment operation from the installed worktree that
+leaves its current detached `HEAD` commit unchanged. History depth is local
+cache state and is not recorded in the manifest.
 
 For the manifest format and installation ownership rules, see the
 [workspace model](../design/workspace-model.md).
