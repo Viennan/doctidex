@@ -1,6 +1,7 @@
 import { readlinkSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { barePath, checkGeneratedPaths, committedManifest, fetchPins, git, resolveReference, verifyWorktree, withCache } from './git.ts';
+import type { FetchDepth } from './git.ts';
 import { doctidexHome, installationKey, manifest, referenceKey, repository } from './model.ts';
 import type { Manifest, Reference } from './model.ts';
 import { pathsFor, projectLinks, reachable } from './graph.ts';
@@ -13,8 +14,8 @@ import type { SkillStatus } from './skill.ts';
 export type Selection = Pick<Reference, 'url' | 'selector'>;
 export type Command =
   | { kind: 'status' | 'list' }
-  | { kind: 'add' | 'update'; selection: Selection; record: boolean }
-  | { kind: 'restore'; mode: 'selected' | 'direct' | 'all'; selections: Selection[] }
+  | { kind: 'add' | 'update'; selection: Selection; record: boolean; depth: FetchDepth }
+  | { kind: 'restore'; mode: 'selected' | 'direct' | 'all'; selections: Selection[]; depth: FetchDepth }
   | { kind: 'remove'; mode: 'selected' | 'keep-direct' | 'all-temporary' | 'all' | 'auto';
       selections: Selection[]; forget: boolean; temporary: boolean };
 
@@ -78,7 +79,7 @@ function cacheHome(root: string) {
   return home;
 }
 
-function planLoad(context: Context, state: LocalState, first: Binding[], recursive: boolean) {
+function planLoad(context: Context, state: LocalState, first: Binding[], recursive: boolean, depth: FetchDepth) {
   const requested = new Set<string>();
   const changed = new Set<string>([context.source]);
   const repairs = new Set<string>();
@@ -119,7 +120,7 @@ function planLoad(context: Context, state: LocalState, first: Binding[], recursi
     for (const [cache, entries] of Map.groupBy(toFetch, entry => entry.cache)) {
       try {
         withCache(cache, () => {
-          fetchPins(cache, entries[0].home, entries.map(entry => entry.ref));
+          fetchPins(cache, entries[0].home, entries.map(entry => entry.ref), depth);
           for (const { ref } of entries) checkGeneratedPaths(cache, ref.commit);
         });
       } catch (error) {
@@ -274,7 +275,7 @@ export function execute(context: Context, command: Command, skill?: SkillStatus)
       throw new Error('Update requires an existing branch or tag reference');
     }
     const ref = command.kind === 'add' && old[0] ? old[0].ref
-      : resolveReference(cacheHome(context.root), command.selection.url, command.selection.selector);
+      : resolveReference(cacheHome(context.root), command.selection.url, command.selection.selector, command.depth);
     const temporary = old[0] ? old[0].temporary && !command.record : !command.record;
     next.temporary = next.temporary.filter(current => referenceKey(current) !== key);
     next.bindings = next.bindings.filter(binding => binding.source || referenceKey(binding.ref) !== key);
@@ -288,7 +289,7 @@ export function execute(context: Context, command: Command, skill?: SkillStatus)
   } else throw new Error('Unsupported write command');
 
   const { changed, requested, repairs } = planLoad(context, next, output,
-    command.kind === 'restore' && command.mode === 'all');
+    command.kind === 'restore' && command.mode === 'all', command.depth);
   flush(context, before, next, rootManifest, changed, requested, repairs, updateManifest);
   const observe = availabilityReader(context.root, next);
   return { ...info, state: 'managed', references: output.map(binding =>

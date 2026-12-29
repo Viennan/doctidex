@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fixture } from './fixture.ts';
 
+const packageVersion = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version as string;
+
 // Verify pinned restore after a branch move and that temporary removal preserves recorded references.
 test('records pins, unloads them, and restores a selected batch on demand', (t) => {
   const { workspace, cli, install, remote } = fixture(t);
@@ -308,7 +310,7 @@ test('stages an upgrade for a legacy bundled Skill without a version field', (t)
   const prepared = cli(['install']);
   assert.equal(prepared.status, 0, prepared.stderr);
   assert.equal(prepared.json().skill.compatibility, 'legacy');
-  assert.equal(prepared.json().skill.stagingPath.endsWith('/3.0.0'), true);
+  assert.equal(prepared.json().skill.stagingPath.endsWith('/' + packageVersion), true);
 });
 
 // A referenced repository may carry a different Skill version because only the owning root supplies active guidance.
@@ -333,4 +335,75 @@ test('does not check bundled Skill compatibility inside a referenced worktree', 
   assert.equal(nested.status, 0, nested.stderr);
   assert.equal(nested.json().role, 'referenced');
   assert.equal(nested.json().skill.compatibility, 'matched');
+});
+
+// Fetch depth is an operation option, defaults to one commit, and supports bounded and complete-history aliases.
+test('fetches the requested history depth without recording it in workspace state', (t) => {
+  const { cache, cli, git, install, remote, workspace } = fixture(t);
+  install();
+  const shallow = remote('shallow');
+  shallow.commit('shallow second');
+  const shallowPin = shallow.commit('shallow third');
+  assert.equal(cli(['reference', 'add', shallow.url, 'branch:main']).status, 0);
+  const shallowCache = join(cache, 'share/git/example.test/team/shallow');
+  assert.equal(git(shallowCache, 'rev-list', '--count', shallowPin), '1');
+
+  const bounded = remote('bounded');
+  bounded.commit('bounded second');
+  const boundedPin = bounded.commit('bounded third');
+  assert.equal(cli(['reference', 'add', bounded.url, 'branch:main', '--depth', '2']).status, 0);
+  const boundedCache = join(cache, 'share/git/example.test/team/bounded');
+  assert.equal(git(boundedCache, 'rev-list', '--count', boundedPin), '2');
+
+  const full = remote('full');
+  full.commit('full second');
+  const fullPin = full.commit('full third');
+  assert.equal(cli(['reference', 'add', full.url, 'branch:main', '--depth', 'full']).status, 0);
+  const fullCache = join(cache, 'share/git/example.test/team/full');
+  assert.equal(git(fullCache, 'rev-list', '--count', fullPin), '3');
+
+  const zero = remote('zero');
+  zero.commit('zero second');
+  const zeroPin = zero.commit('zero third');
+  assert.equal(cli(['reference', 'add', zero.url, 'branch:main', '--depth', '0']).status, 0);
+  const zeroCache = join(cache, 'share/git/example.test/team/zero');
+  assert.equal(git(zeroCache, 'rev-list', '--count', zeroPin), '3');
+  assert.equal(readFileSync(join(workspace, '.doctidex/status.json'), 'utf8').includes('depth'), false);
+});
+
+// Update and restore apply depth only to fetches they perform, including full acquisition from a cold cache.
+test('applies depth to update and restore without changing the saved pin contract', (t) => {
+  const { cache, cli, git, install, remote } = fixture(t);
+  install();
+  const guide = remote('depth-workflow');
+  assert.equal(cli(['reference', 'add', guide.url, 'branch:main', '--record']).status, 0);
+  guide.commit('second');
+  const updatedPin = guide.commit('third');
+  const updated = cli(['reference', 'update', guide.url, 'branch:main', '--depth', '2']);
+  assert.equal(updated.status, 0, updated.stderr);
+  const cachePath = join(cache, 'share/git/example.test/team/depth-workflow');
+  assert.equal(git(cachePath, 'rev-list', '--count', updatedPin), '2');
+  assert.equal(updated.json().references[0].commit, updatedPin);
+  const fullPin = guide.commit('fourth');
+  const fullUpdated = cli(['reference', 'update', guide.url, 'branch:main', '--depth', 'full']);
+  assert.equal(fullUpdated.status, 0, fullUpdated.stderr);
+  assert.equal(git(cachePath, 'rev-list', '--count', fullPin), '4');
+  assert.equal(fullUpdated.json().references[0].commit, fullPin);
+  assert.equal(cli(['reference', 'remove', '--all']).status, 0);
+  const coldCache = join(cache, 'cold');
+  const restored = cli(['restore', '--depth', 'full'], undefined, undefined, { DOCTIDEX_HOME: coldCache });
+  assert.equal(restored.status, 0, restored.stderr);
+  assert.equal(git(join(coldCache, 'share/git/example.test/team/depth-workflow'), 'rev-list', '--count', fullPin), '4');
+});
+
+// Invalid depth values fail before a reference fetch or workspace mutation starts.
+test('rejects invalid fetch depth values', (t) => {
+  const { cli, install, remote } = fixture(t);
+  install();
+  const guide = remote('invalid-depth');
+  for (const value of ['-1', '1.5', 'many']) {
+    const result = cli(['reference', 'add', guide.url, 'branch:main', '--depth', value]);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Depth/);
+  }
 });

@@ -92,5 +92,11 @@ exists on disk may be an installation shared with another reference or an
 orphan awaiting cleanup. Use the selected context's `reference list` to
 confirm that the intended binding is loaded, then browse the returned path.
 
+Doctidex fetches one history layer by default. If more parent history is needed
+for reading a pinned reference, use `--depth` during a fetch-triggering command
+or run a Git history-enrichment operation from the installed worktree that
+leaves its current detached `HEAD` commit unchanged. History depth is local
+cache state and is not recorded in the manifest.
+
 For the manifest format and installation ownership rules, see the
 [workspace model](../design/workspace-model.md).

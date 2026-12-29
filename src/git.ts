@@ -5,6 +5,8 @@ import type { Reference, Selector } from './model.ts';
 import { repository } from './model.ts';
 import { coordinated, futurePath, safePath, stat } from './storage.ts';
 
+export type FetchDepth = number | 'full';
+
 const gitEnv: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0' };
 for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE',
   'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_PREFIX', 'GIT_NAMESPACE']) delete gitEnv[key];
@@ -50,13 +52,22 @@ function pinExists(cache: string, pin: string) {
   return git(cache, ['cat-file', '-t', pin], true)?.trim() === 'commit';
 }
 
-export function fetchPins(cache: string, home: string, references: Reference[]) {
+function fetchOptions(cache: string, depth: FetchDepth) {
+  if (depth !== 'full') return ['--depth', String(depth)];
+  return git(cache, ['rev-parse', '--is-shallow-repository'], true)?.trim() === 'true'
+    ? ['--unshallow'] : [];
+}
+
+function fetch(cache: string, url: string, refs: string[], depth: FetchDepth) {
+  git(cache, ['fetch', '--no-tags', '--no-recurse-submodules', ...fetchOptions(cache, depth), '--', url, ...refs]);
+}
+
+export function fetchPins(cache: string, home: string, references: Reference[], depth: FetchDepth = 1) {
   ensureCache(cache, home, references[0]?.commit);
   const missing = references.filter(ref => !pinExists(cache, ref.commit));
   const byUrl = Map.groupBy(missing, ref => ref.url);
   for (const [url, refs] of byUrl) {
-    git(cache, ['fetch', '--no-tags', '--no-recurse-submodules', '--', url,
-      ...new Set(refs.map(ref => ref.commit))]);
+    fetch(cache, url, [...new Set(refs.map(ref => ref.commit))], depth);
   }
   for (const { commit } of references) retain(cache, commit);
 }
@@ -66,12 +77,12 @@ function retain(cache: string, pin: string) {
   git(cache, ['update-ref', 'refs/doctidex/commits/' + pin, pin]);
 }
 
-export function resolveReference(home: string, url: string, selector: Selector): Reference {
+export function resolveReference(home: string, url: string, selector: Selector, depth: FetchDepth = 1): Reference {
   const cache = barePath(home, url);
   return withCache(cache, () => {
     if (selector.kind === 'commit') {
       const ref = { url, selector, commit: selector.value };
-      fetchPins(cache, home, [ref]);
+      fetchPins(cache, home, [ref], depth);
       return ref;
     }
     const remoteRef = 'refs/' + (selector.kind === 'tag' ? 'tags/' : 'heads/') + selector.value;
@@ -80,7 +91,7 @@ export function resolveReference(home: string, url: string, selector: Selector):
     const expected = lines.find(line => line[1] === remoteRef + '^{}') ?? lines.find(line => line[1] === remoteRef);
     if (!expected || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(expected[0])) throw new Error('Remote selector not found');
     ensureCache(cache, home, expected[0]);
-    git(cache, ['fetch', '--no-tags', '--no-recurse-submodules', '--', url, remoteRef]);
+    fetch(cache, url, [remoteRef], depth);
     const commit = git(cache, ['rev-parse', 'FETCH_HEAD^{commit}'])!.trim();
     retain(cache, commit);
     return { url, selector, commit };

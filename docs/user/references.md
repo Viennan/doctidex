@@ -34,6 +34,7 @@ temporary unless you provide `--record`.
 ```sh
 doctidex reference add https://github.com/example/guide.git branch:main
 doctidex reference add https://github.com/example/guide.git branch:main --record
+doctidex reference add https://github.com/example/guide.git branch:main --depth 5
 ```
 
 The second add promotes the existing temporary reference at its current pin.
@@ -48,6 +49,12 @@ Update requires an existing branch or tag reference. It resolves the current
 remote selector and keeps the existing recorded or temporary status. If both
 the old and the new commit are useful, add a separate `commit:<full-id>`
 reference for the old pin before updating.
+
+Fetch depth is an operation option. Omit it for the default one-layer shallow
+fetch. Use a positive integer for a bounded history, or use `--depth full` and
+`--depth 0` for complete history. Doctidex does not record the option in the
+manifest or reference identity. If the requested commit is already in the
+cache, Doctidex reuses it without fetching again.
 
 ## Load recorded pins
 
@@ -68,10 +75,23 @@ doctidex restore \
   --ref https://github.com/example/api.git tag:v3.0.0
 ```
 
+Use `--depth 0` or `--depth full` when restore needs complete history:
+
+```sh
+doctidex restore --depth full --direct
+```
+
 Restore resolves the saved pin from cached objects or fetches that exact commit.
 It reports a missing commit when Git cannot obtain it. Maintenance of a
 branch or tag on the remote does not change the record. A failed restore
 batch preserves previously loaded bindings.
+
+The default shallow fetch is sufficient for files and metadata at the pinned
+commit. When parent history is needed, enter the installed reference worktree
+and use a Git history-enrichment operation such as `git fetch --deepen` or
+`git fetch --unshallow`. Preserve the worktree's current detached `HEAD` commit
+while doing so. The additional objects remain local cache state and do not
+change the recorded reference.
 
 For nested exploration, use the path returned for a loaded reference and run
 `doctidex status` there. If the role is `referenced`, list its outgoing

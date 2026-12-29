@@ -10,6 +10,7 @@ import type { Command, Selection } from './references.ts';
 import { recover, transact } from './transaction.ts';
 import { copySkillFiles, matchesSkillFiles } from './skill-files.ts';
 import { inspectBundle, inspectSkill, packageVersion, skillError } from './skill.ts';
+import type { FetchDepth } from './git.ts';
 
 const usage = `Doctidex manages workspace references pinned to Git commits.
 
@@ -20,11 +21,11 @@ and how to use Doctidex safely and adapt scaffolding to your workspace.
 Usage:
   doctidex [--workspace <directory>] status
   doctidex [--workspace <directory>] reference list
-  doctidex [--workspace <directory>] reference add <url> <selector> [--record]
-  doctidex [--workspace <directory>] reference update <url> <branch-or-tag>
+  doctidex [--workspace <directory>] reference add <url> <selector> [--record] [--depth <depth>]
+  doctidex [--workspace <directory>] reference update <url> <branch-or-tag> [--depth <depth>]
   doctidex [--workspace <directory>] reference remove --ref <url> <selector> … [--forget | --temporary]
   doctidex [--workspace <directory>] reference remove --keep-direct | --all-temporary | --all | --auto
-  doctidex [--workspace <directory>] restore [--ref <url> <selector> … | --direct | --all]
+  doctidex [--workspace <directory>] restore [--depth <depth>] [--ref <url> <selector> … | --direct | --all]
   doctidex install [--path <directory>]
 
 Selectors: branch:<name>, tag:<name>, commit:<full-id>.
@@ -32,6 +33,7 @@ Selectors: branch:<name>, tag:<name>, commit:<full-id>.
 Add creates a temporary reference unless --record is set. Remove preserves recorded
 pins unless --forget is set for an explicitly selected recorded reference.
 DOCTIDEX_HOME overrides the default home cache at $HOME/.doctidex.
+Fetch depth defaults to 1. Use --depth 0 or --depth full for complete history.
 `;
 
 function parseSelection(url: string | undefined, value: string | undefined): Selection {
@@ -39,37 +41,68 @@ function parseSelection(url: string | undefined, value: string | undefined): Sel
   return { url: repository(url).url, selector: selector(value) };
 }
 
+function parseDepth(value: string | undefined): FetchDepth {
+  if (value === 'full' || value === '0') return 'full';
+  if (!value || !/^[1-9]\d*$/.test(value)) throw new Error('Depth must be a positive integer, 0, or full');
+  const depth = Number(value);
+  if (!Number.isSafeInteger(depth)) throw new Error('Depth is too large');
+  return depth;
+}
+
+function extractDepth(args: string[]) {
+  const index = args.indexOf('--depth');
+  if (index < 0) return { args, depth: 1 as FetchDepth, hadDepth: false };
+  if (args.lastIndexOf('--depth') !== index || index + 1 >= args.length) {
+    throw new Error('--depth requires one value and may be provided once');
+  }
+  const remaining = [...args];
+  const value = remaining[index + 1];
+  remaining.splice(index, 2);
+  return { args: remaining, depth: parseDepth(value), hadDepth: true };
+}
+
 function scoped(args: string[]) {
   const selections: Selection[] = [];
   const options = new Set<string>();
+  let depth: FetchDepth = 1;
   for (let index = 0; index < args.length; index++) {
     if (args[index] === '--ref') {
       selections.push(parseSelection(args[index + 1], args[index + 2]));
       index += 2;
+    } else if (args[index] === '--depth') {
+      if (depth !== 1 || args[index + 1] === undefined) {
+        throw new Error('--depth requires one value and may be provided once');
+      }
+      depth = parseDepth(args[index + 1]);
+      index++;
     } else {
       if (options.has(args[index])) throw new Error('Repeated option: ' + args[index]);
       options.add(args[index]);
     }
   }
-  return { selections, options };
+  return { selections, options, depth };
 }
 
 function parse(args: string[]): Command {
-  const [action, subcommand] = args;
-  if (action === 'status' && args.length === 1) return { kind: 'status' };
-  if (action === 'reference' && subcommand === 'list' && args.length === 2) return { kind: 'list' };
+  const extracted = extractDepth(args);
+  const [action, subcommand] = extracted.args;
+  if (action === 'status' && extracted.args.length === 1 && !extracted.hadDepth) return { kind: 'status' };
+  if (action === 'reference' && subcommand === 'list' && extracted.args.length === 2 && !extracted.hadDepth) return { kind: 'list' };
   if (action === 'reference' && (subcommand === 'add' || subcommand === 'update') &&
-      (args.length === 4 || (subcommand === 'add' && args.length === 5 && args[4] === '--record'))) {
-    return { kind: subcommand, selection: parseSelection(args[2], args[3]), record: args.length === 5 };
+      (extracted.args.length === 4 || (subcommand === 'add' && extracted.args.length === 5 && extracted.args[4] === '--record'))) {
+    return { kind: subcommand, selection: parseSelection(extracted.args[2], extracted.args[3]),
+      record: extracted.args.length === 5, depth: extracted.depth };
   }
   if (action === 'restore') {
-    const { options, selections } = scoped(args.slice(1));
+    const { options, selections } = scoped(extracted.args.slice(1));
     if ([...options].some(option => option !== '--direct' && option !== '--all') ||
         options.size > 1 || (options.size && selections.length)) throw new Error('Choose one restoration mode');
-    return { kind: 'restore', selections, mode: selections.length ? 'selected' : options.has('--all') ? 'all' : 'direct' };
+    return { kind: 'restore', selections, mode: selections.length ? 'selected' : options.has('--all') ? 'all' : 'direct',
+      depth: extracted.depth };
   }
   if (action === 'reference' && subcommand === 'remove') {
-    const { options, selections } = scoped(args.slice(2));
+    if (extracted.hadDepth) throw new Error('--depth is only valid for add, update, and restore');
+    const { options, selections } = scoped(extracted.args.slice(2));
     if (selections.length && options.size <= 1 &&
         [...options].every(option => option === '--forget' || option === '--temporary')) {
       return { kind: 'remove', mode: 'selected', selections,

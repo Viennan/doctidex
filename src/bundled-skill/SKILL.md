@@ -37,6 +37,17 @@ restoring, adding, updating, and unloading. Check
 [workspace selection](docs/user/workspace.md#selected-context-and-owning-root)
 before writing from a subdirectory or an installed reference.
 
+Doctidex fetches one history layer by default because most tasks only need the
+tree and files at the pinned commit. Use `--depth <positive-integer>` for a
+bounded history, or `--depth full` and `--depth 0` for complete history, on
+`reference add`, `reference update`, or `restore`. Fetch depth is local cache
+state and is not recorded in the workspace manifest or reference identity.
+
+When parent history is needed for reading a pinned reference, use a Git
+history-enrichment operation from its installed worktree, such as
+`git fetch --deepen` or `git fetch --unshallow`. Preserve the worktree's current
+detached `HEAD` commit. The additional history remains local cache state.
+
 ## Look up precise behavior
 
 The installed guides match the CLI that supplied this Skill.

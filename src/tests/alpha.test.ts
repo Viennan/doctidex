@@ -36,7 +36,8 @@ test('packages and installs the CLI and restores a distributed manifest', (t) =>
   assert.equal(cli(['install'], workspace, program).status, 0);
   const skill = join(workspace, '.agents/skills/doctidex');
   const entry = join(skill, 'SKILL.md');
-  assert.match(readFileSync(entry, 'utf8'), /^version: 3\.0\.0$/m);
+  const packageVersion = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+  assert.match(readFileSync(entry, 'utf8'), new RegExp('^version: ' + packageVersion + '$', 'm'));
   assert.match(readFileSync(entry, 'utf8'), /Also read and follow the referenced worktree's applicable/);
   const scaffolding = join(skill, 'scaffolding.md');
   const builderTemplate = join(skill, 'scaffolding-builder-template.md');

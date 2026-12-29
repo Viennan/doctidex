@@ -26,6 +26,12 @@ argument that contains special characters or whitespace. See the
 override is resolved from the invocation directory. Cache-dependent commands
 require a usable path. For details, see [where state is stored](workspace.md#what-travels-with-a-workspace).
 
+Fetch-triggering commands accept `--depth <depth>`. The default is `1`, which
+fetches the selected commit and its tree without requiring parent history. A
+positive integer requests that many history layers. `--depth full` and
+`--depth 0` request complete history. The option applies to `reference add`,
+`reference update`, and `restore`, and is not recorded in workspace state.
+
 ## Skill installation
 
 `doctidex install [--path <skills-directory>]` installs the bundled
@@ -89,8 +95,8 @@ single reference's presence in the manifest.
 ## Add and update
 
 ```text
-doctidex [--workspace <directory>] reference add <url> <selector> [--record]
-doctidex [--workspace <directory>] reference update <url> <branch-or-tag>
+doctidex [--workspace <directory>] reference add <url> <selector> [--record] [--depth <depth>]
+doctidex [--workspace <directory>] reference update <url> <branch-or-tag> [--depth <depth>]
 ```
 
 Run either command in the owning root. `add` loads one reference.
@@ -103,12 +109,13 @@ workspace.
 `update` resolves the branch or tag of an existing reference and retains
 its recorded or temporary status. A commit selector has no update operation.
 Both commands return the requested entry in `references`, with its pin and
-local availability. See [adding and promoting references](references.md#add-record-or-update).
+local availability. Add `--depth` when the operation needs a different fetch
+depth. See [adding and promoting references](references.md#add-record-or-update).
 
 ## Restore
 
 ```text
-doctidex [--workspace <directory>] restore [--ref <url> <selector> … | --direct | --all]
+doctidex [--workspace <directory>] restore [--depth <depth>] [--ref <url> <selector> … | --direct | --all]
 ```
 
 Choose one scope. Repeat the `--ref` pair for a batch of selected direct
@@ -117,8 +124,9 @@ references. The default, `--direct`, requests all direct entries.
 from the selected context, including within a reachable referenced
 workspace. Restore uses saved commits. Its `references` result describes
 the requested direct entries. Within a loaded installation, use
-`reference list` to inspect that installation's outgoing bindings. See
-[restoration workflows](references.md#load-recorded-pins).
+`reference list` to inspect that installation's outgoing bindings. Add
+`--depth` when missing pins need a different fetch depth. See [restoration
+workflows](references.md#load-recorded-pins).
 
 ## Remove
 
@@ -152,6 +160,11 @@ and preserve the manifest while investigating. When a requested pin cannot
 be fetched, check the locator, Git authentication, and availability of the
 saved commit. An unloaded reference in scope for future work can remain
 unloaded until it is needed.
+
+A shallow fetch failure does not trigger an automatic full-history retry. Retry
+with a greater depth, `--depth full`, or `--depth 0`. You can also enrich the
+history from an installed reference worktree with a Git fetch operation that
+leaves its current detached `HEAD` commit unchanged.
 
 When Skill compatibility is not `matched`, ordinary reference mutations are
 blocked. Use `status` to inspect the owning root's Skill record and run
